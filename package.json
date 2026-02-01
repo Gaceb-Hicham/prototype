@@ -1,0 +1,22 @@
+{
+  "name": "velora",
+  "version": "1.0.0",
+  "private": true,
+  "main": "./index.js",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "mobile": "npm run start --workspace=apps/mobile",
+    "api": "npm run dev --workspace=packages/api",
+    "api:build": "npm run build --workspace=packages/api",
+    "test": "npm test --workspaces --if-present"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "devDependencies": {
+    "babel-plugin-module-resolver": "^5.0.2"
+  }
+}
