@@ -1,6 +1,6 @@
 /**
  * VELORA - Profile Screen
- * User account and settings
+ * User profile and settings with working navigation
  */
 
 import React from 'react';
@@ -10,52 +10,79 @@ import {
     StyleSheet,
     ScrollView,
     TouchableOpacity,
+    Alert,
 } from 'react-native';
-import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
-import { LinearGradient } from 'expo-linear-gradient';
+import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, Typography, Spacing, BorderRadius, Shadows, APP_CONFIG } from '@/constants';
 import { Button } from '@/components';
-import { useAuthStore } from '@/stores';
+import { useAuthStore, useCartStore } from '@/stores';
 
 interface MenuItemProps {
-    icon: keyof typeof Ionicons.glyphMap;
+    icon: string;
     title: string;
     subtitle?: string;
     onPress: () => void;
-    showBadge?: boolean;
-    danger?: boolean;
+    showArrow?: boolean;
+    badge?: number;
 }
 
-const MenuItem: React.FC<MenuItemProps> = ({ icon, title, subtitle, onPress, showBadge, danger }) => (
-    <TouchableOpacity style={styles.menuItem} onPress={onPress} activeOpacity={0.7}>
-        <View style={[styles.menuIconContainer, danger && styles.menuIconDanger]}>
-            <Ionicons name={icon} size={22} color={danger ? Colors.error.DEFAULT : Colors.primary.DEFAULT} />
+const MenuItem = ({ icon, title, subtitle, onPress, showArrow = true, badge }: MenuItemProps) => (
+    <TouchableOpacity style={styles.menuItem} onPress={onPress}>
+        <View style={styles.menuIconContainer}>
+            <Ionicons name={icon as any} size={22} color={Colors.primary.DEFAULT} />
         </View>
         <View style={styles.menuContent}>
-            <Text style={[styles.menuTitle, danger && styles.menuTitleDanger]}>{title}</Text>
+            <Text style={styles.menuTitle}>{title}</Text>
             {subtitle && <Text style={styles.menuSubtitle}>{subtitle}</Text>}
         </View>
-        <View style={styles.menuRight}>
-            {showBadge && <View style={styles.badge} />}
-            <Ionicons name="chevron-forward" size={20} color={Colors.neutral[400]} />
-        </View>
+        {badge !== undefined && badge > 0 && (
+            <View style={styles.badge}>
+                <Text style={styles.badgeText}>{badge}</Text>
+            </View>
+        )}
+        {showArrow && (
+            <Ionicons name="chevron-forward" size={20} color={Colors.text.tertiary} />
+        )}
     </TouchableOpacity>
 );
 
 export default function ProfileScreen() {
-    const router = useRouter();
     const insets = useSafeAreaInsets();
+    const router = useRouter();
     const { user, isAuthenticated, logout } = useAuthStore();
+    const { getItemCount, clearCart } = useCartStore();
 
     const handleLogin = () => {
         router.push('/(auth)/login');
     };
 
     const handleLogout = () => {
-        logout();
+        Alert.alert(
+            'Déconnexion',
+            'Êtes-vous sûr de vouloir vous déconnecter ?',
+            [
+                { text: 'Annuler', style: 'cancel' },
+                {
+                    text: 'Déconnecter',
+                    style: 'destructive',
+                    onPress: () => {
+                        logout();
+                        clearCart();
+                        Alert.alert('Déconnecté', 'Vous avez été déconnecté avec succès.');
+                    },
+                },
+            ]
+        );
+    };
+
+    const showComingSoon = (feature: string) => {
+        Alert.alert(
+            'Bientôt disponible',
+            `La fonctionnalité "${feature}" sera disponible prochainement.`,
+            [{ text: 'OK' }]
+        );
     };
 
     return (
@@ -63,174 +90,124 @@ export default function ProfileScreen() {
             <ScrollView showsVerticalScrollIndicator={false}>
                 {/* Header */}
                 <View style={styles.header}>
-                    <Text style={styles.title}>Profil</Text>
+                    <Text style={styles.headerTitle}>Mon Profil</Text>
                 </View>
 
-                {/* Profile Card */}
-                <Animated.View entering={FadeIn.delay(100)} style={styles.profileCard}>
-                    <LinearGradient
-                        colors={[Colors.primary.light, Colors.primary.DEFAULT]}
-                        start={{ x: 0, y: 0 }}
-                        end={{ x: 1, y: 1 }}
-                        style={styles.profileGradient}
-                    >
-                        {isAuthenticated && user ? (
-                            <>
-                                <View style={styles.avatar}>
-                                    <Text style={styles.avatarText}>
-                                        {user.fullName.charAt(0).toUpperCase()}
-                                    </Text>
-                                </View>
-                                <View style={styles.profileInfo}>
-                                    <Text style={styles.profileName}>{user.fullName}</Text>
-                                    <Text style={styles.profileEmail}>{user.email}</Text>
-                                </View>
-                                <TouchableOpacity style={styles.editButton}>
-                                    <Ionicons name="pencil" size={18} color={Colors.white} />
-                                </TouchableOpacity>
-                            </>
-                        ) : (
-                            <>
-                                <View style={styles.guestAvatar}>
-                                    <Ionicons name="person-outline" size={32} color={Colors.white} />
-                                </View>
-                                <View style={styles.profileInfo}>
-                                    <Text style={styles.profileName}>Bienvenue</Text>
-                                    <Text style={styles.profileEmail}>Connectez-vous pour profiter de toutes les fonctionnalités</Text>
-                                </View>
-                                <Button
-                                    title="Se connecter"
-                                    onPress={handleLogin}
-                                    variant="gold"
-                                    size="sm"
-                                    style={styles.loginButton}
-                                />
-                            </>
-                        )}
-                    </LinearGradient>
-                </Animated.View>
-
-                {/* Quick Stats */}
-                {isAuthenticated && (
-                    <Animated.View entering={FadeInDown.delay(200)} style={styles.statsContainer}>
-                        <View style={styles.statItem}>
-                            <Text style={styles.statValue}>12</Text>
-                            <Text style={styles.statLabel}>Commandes</Text>
-                        </View>
-                        <View style={styles.statDivider} />
-                        <View style={styles.statItem}>
-                            <Text style={styles.statValue}>5</Text>
-                            <Text style={styles.statLabel}>Favoris</Text>
-                        </View>
-                        <View style={styles.statDivider} />
-                        <View style={styles.statItem}>
-                            <Text style={styles.statValue}>3</Text>
-                            <Text style={styles.statLabel}>Avis</Text>
-                        </View>
-                    </Animated.View>
-                )}
-
-                {/* Menu Sections */}
-                <Animated.View entering={FadeInDown.delay(300)}>
-                    {/* Orders Section */}
-                    <View style={styles.menuSection}>
-                        <Text style={styles.menuSectionTitle}>Mes achats</Text>
-                        <View style={styles.menuCard}>
-                            <MenuItem
-                                icon="receipt-outline"
-                                title="Mes commandes"
-                                subtitle="Suivre et gérer vos commandes"
-                                onPress={() => { }}
-                            />
-                            <MenuItem
-                                icon="heart-outline"
-                                title="Favoris"
-                                subtitle="Produits enregistrés"
-                                onPress={() => { }}
-                            />
-                            <MenuItem
-                                icon="star-outline"
-                                title="Mes avis"
-                                onPress={() => { }}
-                            />
-                        </View>
+                {/* User Info */}
+                <View style={styles.userSection}>
+                    <View style={styles.avatar}>
+                        <Ionicons name="person" size={40} color={Colors.white} />
                     </View>
-
-                    {/* Account Section */}
-                    <View style={styles.menuSection}>
-                        <Text style={styles.menuSectionTitle}>Mon compte</Text>
-                        <View style={styles.menuCard}>
-                            <MenuItem
-                                icon="location-outline"
-                                title="Adresses"
-                                subtitle="Gérer vos adresses de livraison"
-                                onPress={() => { }}
+                    {isAuthenticated && user ? (
+                        <>
+                            <Text style={styles.userName}>{user.fullName}</Text>
+                            <Text style={styles.userEmail}>{user.email}</Text>
+                            <Text style={styles.userRole}>
+                                {user.role === 'shop_owner' ? '👑 Propriétaire boutique' : '🛍️ Client'}
+                            </Text>
+                        </>
+                    ) : (
+                        <>
+                            <Text style={styles.userName}>Invité</Text>
+                            <Text style={styles.guestText}>
+                                Connectez-vous pour accéder à toutes les fonctionnalités
+                            </Text>
+                            <Button
+                                title="Se connecter"
+                                onPress={handleLogin}
+                                variant="gold"
+                                size="sm"
+                                style={styles.loginButton}
                             />
-                            <MenuItem
-                                icon="card-outline"
-                                title="Moyens de paiement"
-                                onPress={() => { }}
-                            />
-                            <MenuItem
-                                icon="notifications-outline"
-                                title="Notifications"
-                                showBadge
-                                onPress={() => { }}
-                            />
-                        </View>
-                    </View>
-
-                    {/* Support Section */}
-                    <View style={styles.menuSection}>
-                        <Text style={styles.menuSectionTitle}>Aide & Support</Text>
-                        <View style={styles.menuCard}>
-                            <MenuItem
-                                icon="help-circle-outline"
-                                title="Centre d'aide"
-                                onPress={() => { }}
-                            />
-                            <MenuItem
-                                icon="chatbubble-outline"
-                                title="Nous contacter"
-                                onPress={() => { }}
-                            />
-                            <MenuItem
-                                icon="document-text-outline"
-                                title="Conditions d'utilisation"
-                                onPress={() => { }}
-                            />
-                            <MenuItem
-                                icon="shield-outline"
-                                title="Politique de confidentialité"
-                                onPress={() => { }}
-                            />
-                        </View>
-                    </View>
-
-                    {/* Logout */}
-                    {isAuthenticated && (
-                        <View style={styles.menuSection}>
-                            <View style={styles.menuCard}>
-                                <MenuItem
-                                    icon="log-out-outline"
-                                    title="Se déconnecter"
-                                    onPress={handleLogout}
-                                    danger
-                                />
-                            </View>
-                        </View>
+                        </>
                     )}
+                </View>
 
-                    {/* App Version */}
-                    <View style={styles.versionContainer}>
-                        <Text style={styles.versionText}>
-                            {APP_CONFIG.NAME} v{APP_CONFIG.VERSION}
-                        </Text>
-                        <Text style={styles.copyrightText}>
-                            © 2026 {APP_CONFIG.NAME}. Tous droits réservés.
-                        </Text>
+                {/* Shopping Menu */}
+                <View style={styles.menuSection}>
+                    <Text style={styles.sectionTitle}>Mes achats</Text>
+                    <MenuItem
+                        icon="cart-outline"
+                        title="Mon panier"
+                        subtitle={getItemCount() > 0 ? `${getItemCount()} article(s)` : 'Panier vide'}
+                        onPress={() => router.push('/(tabs)/cart')}
+                        badge={getItemCount()}
+                    />
+                    <MenuItem
+                        icon="bag-outline"
+                        title="Mes commandes"
+                        subtitle="Voir l'historique"
+                        onPress={() => showComingSoon('Mes commandes')}
+                    />
+                    <MenuItem
+                        icon="heart-outline"
+                        title="Favoris"
+                        subtitle="Produits sauvegardés"
+                        onPress={() => showComingSoon('Favoris')}
+                    />
+                </View>
+
+                {/* Account Menu */}
+                <View style={styles.menuSection}>
+                    <Text style={styles.sectionTitle}>Mon compte</Text>
+                    <MenuItem
+                        icon="location-outline"
+                        title="Adresses"
+                        subtitle="Gérer mes adresses"
+                        onPress={() => showComingSoon('Adresses')}
+                    />
+                    <MenuItem
+                        icon="card-outline"
+                        title="Paiements"
+                        subtitle="Moyens de paiement"
+                        onPress={() => showComingSoon('Paiements')}
+                    />
+                    {isAuthenticated && user?.role === 'shop_owner' && (
+                        <MenuItem
+                            icon="storefront-outline"
+                            title="Ma boutique"
+                            subtitle="Gérer ma boutique"
+                            onPress={() => router.push('/(shop)/dashboard')}
+                        />
+                    )}
+                </View>
+
+                {/* Settings Menu */}
+                <View style={styles.menuSection}>
+                    <Text style={styles.sectionTitle}>Paramètres</Text>
+                    <MenuItem
+                        icon="settings-outline"
+                        title="Paramètres"
+                        onPress={() => showComingSoon('Paramètres')}
+                    />
+                    <MenuItem
+                        icon="notifications-outline"
+                        title="Notifications"
+                        onPress={() => showComingSoon('Notifications')}
+                    />
+                    <MenuItem
+                        icon="help-circle-outline"
+                        title="Aide"
+                        onPress={() => showComingSoon('Aide')}
+                    />
+                    <MenuItem
+                        icon="information-circle-outline"
+                        title="À propos"
+                        subtitle={`${APP_CONFIG.NAME} v${APP_CONFIG.VERSION}`}
+                        onPress={() => showComingSoon('À propos')}
+                    />
+                </View>
+
+                {isAuthenticated && (
+                    <View style={styles.logoutSection}>
+                        <Button
+                            title="Se déconnecter"
+                            onPress={handleLogout}
+                            variant="outline"
+                            fullWidth
+                        />
                     </View>
-                </Animated.View>
+                )}
 
                 <View style={{ height: 100 }} />
             </ScrollView>
@@ -247,177 +224,116 @@ const styles = StyleSheet.create({
         paddingHorizontal: Spacing[6],
         paddingVertical: Spacing[4],
     },
-    title: {
-        fontFamily: Typography.fontFamily.serifBold,
-        fontSize: Typography.fontSize['3xl'],
-        color: Colors.primary.DEFAULT,
-    },
-    profileCard: {
-        marginHorizontal: Spacing[6],
-        borderRadius: BorderRadius['2xl'],
-        overflow: 'hidden',
-        marginBottom: Spacing[5],
-        ...Shadows.lg,
-    },
-    profileGradient: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        padding: Spacing[5],
-    },
-    avatar: {
-        width: 56,
-        height: 56,
-        borderRadius: 28,
-        backgroundColor: Colors.secondary.DEFAULT,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    avatarText: {
+    headerTitle: {
         fontFamily: Typography.fontFamily.serifBold,
         fontSize: Typography.fontSize['2xl'],
         color: Colors.primary.DEFAULT,
     },
-    guestAvatar: {
-        width: 56,
-        height: 56,
-        borderRadius: 28,
-        backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    userSection: {
+        alignItems: 'center',
+        paddingVertical: Spacing[6],
+    },
+    avatar: {
+        width: 80,
+        height: 80,
+        borderRadius: 40,
+        backgroundColor: Colors.secondary.DEFAULT,
         alignItems: 'center',
         justifyContent: 'center',
-    },
-    profileInfo: {
-        flex: 1,
-        marginLeft: Spacing[4],
-    },
-    profileName: {
-        fontFamily: Typography.fontFamily.sansBold,
-        fontSize: Typography.fontSize.lg,
-        color: Colors.white,
-    },
-    profileEmail: {
-        fontFamily: Typography.fontFamily.sans,
-        fontSize: Typography.fontSize.sm,
-        color: Colors.accent.light,
-        marginTop: Spacing[1],
-    },
-    editButton: {
-        width: 36,
-        height: 36,
-        borderRadius: 18,
-        backgroundColor: 'rgba(255, 255, 255, 0.2)',
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    loginButton: {
-        marginLeft: 'auto',
-    },
-    statsContainer: {
-        flexDirection: 'row',
-        marginHorizontal: Spacing[6],
-        marginBottom: Spacing[5],
-        backgroundColor: Colors.white,
-        borderRadius: BorderRadius.xl,
-        padding: Spacing[4],
-        ...Shadows.sm,
-    },
-    statItem: {
-        flex: 1,
-        alignItems: 'center',
-    },
-    statValue: {
-        fontFamily: Typography.fontFamily.sansBold,
-        fontSize: Typography.fontSize.xl,
-        color: Colors.primary.DEFAULT,
-    },
-    statLabel: {
-        fontFamily: Typography.fontFamily.sans,
-        fontSize: Typography.fontSize.sm,
-        color: Colors.text.secondary,
-        marginTop: Spacing[1],
-    },
-    statDivider: {
-        width: 1,
-        height: '100%',
-        backgroundColor: Colors.neutral[200],
-    },
-    menuSection: {
-        marginBottom: Spacing[5],
-        paddingHorizontal: Spacing[6],
-    },
-    menuSectionTitle: {
-        fontFamily: Typography.fontFamily.sansSemiBold,
-        fontSize: Typography.fontSize.sm,
-        color: Colors.text.secondary,
-        textTransform: 'uppercase',
-        letterSpacing: Typography.letterSpacing.wider,
         marginBottom: Spacing[3],
     },
-    menuCard: {
+    userName: {
+        fontFamily: Typography.fontFamily.serifBold,
+        fontSize: Typography.fontSize.xl,
+        color: Colors.text.primary,
+    },
+    userEmail: {
+        fontFamily: Typography.fontFamily.sans,
+        fontSize: Typography.fontSize.sm,
+        color: Colors.text.secondary,
+        marginTop: Spacing[1],
+    },
+    userRole: {
+        fontFamily: Typography.fontFamily.sansSemiBold,
+        fontSize: Typography.fontSize.sm,
+        color: Colors.secondary.DEFAULT,
+        marginTop: Spacing[2],
+    },
+    guestText: {
+        fontFamily: Typography.fontFamily.sans,
+        fontSize: Typography.fontSize.sm,
+        color: Colors.text.secondary,
+        marginTop: Spacing[1],
+        textAlign: 'center',
+        paddingHorizontal: Spacing[8],
+    },
+    loginButton: {
+        marginTop: Spacing[3],
+    },
+    sectionTitle: {
+        fontFamily: Typography.fontFamily.sansSemiBold,
+        fontSize: Typography.fontSize.xs,
+        color: Colors.text.tertiary,
+        textTransform: 'uppercase',
+        letterSpacing: 1,
+        paddingHorizontal: Spacing[4],
+        paddingTop: Spacing[3],
+        paddingBottom: Spacing[2],
+    },
+    menuSection: {
         backgroundColor: Colors.white,
+        marginHorizontal: Spacing[6],
+        marginBottom: Spacing[4],
         borderRadius: BorderRadius.xl,
-        overflow: 'hidden',
         ...Shadows.sm,
     },
     menuItem: {
         flexDirection: 'row',
         alignItems: 'center',
-        padding: Spacing[4],
+        paddingHorizontal: Spacing[4],
+        paddingVertical: Spacing[4],
         borderBottomWidth: 1,
-        borderBottomColor: Colors.neutral[100],
+        borderBottomColor: Colors.border.light,
     },
     menuIconContainer: {
         width: 40,
         height: 40,
         borderRadius: BorderRadius.lg,
-        backgroundColor: Colors.accent.light,
+        backgroundColor: Colors.background.secondary,
         alignItems: 'center',
         justifyContent: 'center',
-    },
-    menuIconDanger: {
-        backgroundColor: Colors.error.background,
     },
     menuContent: {
         flex: 1,
         marginLeft: Spacing[3],
     },
     menuTitle: {
-        fontFamily: Typography.fontFamily.sansMedium,
+        fontFamily: Typography.fontFamily.sansSemiBold,
         fontSize: Typography.fontSize.base,
-        color: Colors.primary.DEFAULT,
-    },
-    menuTitleDanger: {
-        color: Colors.error.DEFAULT,
+        color: Colors.text.primary,
     },
     menuSubtitle: {
         fontFamily: Typography.fontFamily.sans,
         fontSize: Typography.fontSize.sm,
         color: Colors.text.secondary,
-        marginTop: Spacing[1],
-    },
-    menuRight: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: Spacing[2],
+        marginTop: 2,
     },
     badge: {
-        width: 8,
-        height: 8,
-        borderRadius: 4,
         backgroundColor: Colors.secondary.DEFAULT,
-    },
-    versionContainer: {
+        borderRadius: 10,
+        minWidth: 20,
+        height: 20,
         alignItems: 'center',
-        paddingVertical: Spacing[6],
+        justifyContent: 'center',
+        marginRight: Spacing[2],
     },
-    versionText: {
-        fontFamily: Typography.fontFamily.sansMedium,
-        fontSize: Typography.fontSize.sm,
-        color: Colors.text.tertiary,
+    badgeText: {
+        color: Colors.white,
+        fontSize: 11,
+        fontWeight: 'bold',
     },
-    copyrightText: {
-        fontFamily: Typography.fontFamily.sans,
-        fontSize: Typography.fontSize.xs,
-        color: Colors.text.tertiary,
-        marginTop: Spacing[1],
+    logoutSection: {
+        paddingHorizontal: Spacing[6],
+        marginTop: Spacing[4],
     },
 });

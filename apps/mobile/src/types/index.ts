@@ -1,86 +1,38 @@
 /**
- * VELORA TypeScript Type Definitions
+ * VELORA - Type Definitions
  */
 
-import { PaymentMethod, OrderStatus, UserRole, Availability } from '@/constants';
-
-// ============================================
-// USER TYPES
-// ============================================
-
+// User Types
 export interface User {
     id: string;
     email: string;
+    fullName: string;
     phone?: string;
-    fullName: string;
-    role: UserRole;
+    role: 'customer' | 'shop_owner' | 'admin';
+    isActive: boolean;
     avatarUrl?: string;
-    location?: Coordinates;
     createdAt: string;
-    updatedAt: string;
 }
 
-export interface Address {
-    id: string;
-    userId: string;
-    label: string; // "Maison", "Travail", etc.
-    fullName: string;
-    phone: string;
-    street: string;
-    city: string;
-    wilaya: string; // Algerian state/province
-    postalCode?: string;
-    isDefault: boolean;
-    location?: Coordinates;
-}
-
-export interface Coordinates {
-    latitude: number;
-    longitude: number;
-}
-
-// ============================================
-// SHOP TYPES
-// ============================================
-
-export interface Shop {
+// Category Types
+export interface Category {
     id: string;
     name: string;
     slug: string;
     description?: string;
-    logoUrl?: string;
-    coverUrl?: string;
-    location: Coordinates;
-    address: string;
-    city: string;
-    wilaya: string;
-    isActive: boolean;
-    businessHours?: BusinessHours;
-    rating?: number;
-    totalReviews?: number;
-    distance?: number; // Distance from user in km
-    createdAt: string;
+    parentId?: string;
+    imageUrl?: string;
+    sortOrder: number;
+    productCount?: number;
 }
 
-export interface BusinessHours {
-    monday?: DayHours;
-    tuesday?: DayHours;
-    wednesday?: DayHours;
-    thursday?: DayHours;
-    friday?: DayHours;
-    saturday?: DayHours;
-    sunday?: DayHours;
+// Product Types
+export interface ProductImage {
+    id: string;
+    url: string;
+    isPrimary: boolean;
+    sortOrder: number;
 }
-
-export interface DayHours {
-    open: string;  // "09:00"
-    close: string; // "18:00"
-    closed?: boolean;
-}
-
-// ============================================
-// PRODUCT TYPES
-// ============================================
 
 export interface Product {
     id: string;
@@ -88,169 +40,143 @@ export interface Product {
     slug: string;
     description: string;
     categoryId: string;
-    category?: Category;
     brand?: string;
-    attributes?: ProductAttributes;
-    images: ProductImage[];
     isActive: boolean;
     createdAt: string;
-
-    // Computed fields when viewing a specific product
-    bestPrice?: number;
-    bestShop?: Shop;
-    availableIn?: ShopProduct[];
+    images: ProductImage[];
+    category?: Category;
 }
 
-export interface ProductImage {
+// Shop Types
+export interface Shop {
     id: string;
-    url: string;
-    alt?: string;
-    isPrimary: boolean;
-    sortOrder: number;
+    name: string;
+    slug: string;
+    description?: string;
+    logoUrl?: string;
+    coverUrl?: string;
+    ownerId?: string;
+    isActive: boolean;
+    address?: Address;
+    rating?: number;
+    reviewCount?: number;
+    createdAt: string;
 }
 
-export interface ProductAttributes {
-    colors?: string[];
-    sizes?: string[];
-    material?: string;
-    [key: string]: unknown;
-}
-
+// ShopProduct Types
 export interface ShopProduct {
     id: string;
     shopId: string;
-    shop: Shop;
     productId: string;
-    product?: Product;
     price: number;
-    originalPrice?: number; // For showing discounts
-    stockQuantity: number;
-    availability: Availability;
-    isFeatured: boolean;
-    distance?: number; // Distance from user
+    compareAtPrice?: number;
+    stock: number;
+    isAvailable: boolean;
+    sizes?: string[];
+    colors?: string[];
     createdAt: string;
+    product?: Product;
+    shop?: Shop;
 }
 
-// ============================================
-// CATEGORY TYPES
-// ============================================
-
-export interface Category {
+// Cart Types
+export interface CartItem {
     id: string;
-    name: string;
-    nameAr?: string; // Arabic name
-    slug: string;
-    icon?: string;
-    imageUrl?: string;
-    parentId?: string;
-    parent?: Category;
-    children?: Category[];
-    productCount?: number;
-    sortOrder: number;
+    shopProductId: string;
+    productId: string;
+    productName: string;
+    productImage: string;
+    shopName: string;
+    price: number;
+    quantity: number;
+    selectedSize?: string;
+    selectedColor?: string;
 }
 
-// ============================================
-// ORDER TYPES
-// ============================================
+// Address Types
+export interface Address {
+    id?: string;
+    street: string;
+    city: string;
+    wilaya: string;
+    postalCode?: string;
+    country: string;
+    latitude?: number;
+    longitude?: number;
+    isDefault?: boolean;
+}
+
+// Order Types
+export interface OrderItem {
+    id: string;
+    shopProductId: string;
+    productName: string;
+    productImage: string;
+    price: number;
+    quantity: number;
+    selectedSize?: string;
+    selectedColor?: string;
+}
 
 export interface Order {
     id: string;
-    orderNumber: string;
     userId: string;
     shopId: string;
-    shop: Shop;
-    status: OrderStatus;
-    paymentMethod: PaymentMethod;
+    status: 'pending' | 'confirmed' | 'processing' | 'shipped' | 'delivered' | 'cancelled' | 'refunded';
+    paymentMethod: string;
     paymentStatus: 'pending' | 'paid' | 'failed' | 'refunded';
     subtotal: number;
-    deliveryFee: number;
+    shippingCost: number;
     total: number;
-    deliveryAddress: Address;
+    shippingAddress: Address;
     items: OrderItem[];
-    notes?: string;
-    estimatedDelivery?: string;
-    deliveredAt?: string;
     createdAt: string;
     updatedAt: string;
 }
 
-export interface OrderItem {
+// Review Types
+export interface Review {
     id: string;
-    orderId: string;
+    userId: string;
     shopProductId: string;
-    shopProduct: ShopProduct;
-    quantity: number;
-    unitPrice: number;
-    totalPrice: number;
+    orderId?: string;
+    rating: number;
+    comment?: string;
+    createdAt: string;
+    user?: Pick<User, 'id' | 'fullName' | 'avatarUrl'>;
 }
 
-// ============================================
-// CART TYPES
-// ============================================
-
-export interface CartItem {
-    shopProductId: string;
-    shopProduct: ShopProduct;
-    quantity: number;
-}
-
-export interface Cart {
-    items: CartItem[];
-    shopId?: string; // All items must be from same shop
-    shop?: Shop;
-    subtotal: number;
-    deliveryFee: number;
-    total: number;
-}
-
-// ============================================
-// SEARCH & FILTER TYPES
-// ============================================
-
-export interface ProductFilters {
-    categoryId?: string;
-    minPrice?: number;
-    maxPrice?: number;
-    brands?: string[];
-    colors?: string[];
-    sizes?: string[];
-    shopId?: string;
-    availability?: Availability;
-    sortBy?: 'price_asc' | 'price_desc' | 'newest' | 'popular' | 'distance';
-}
-
-export interface SearchResult {
-    products: Product[];
-    categories: Category[];
-    shops: Shop[];
-    total: number;
-    page: number;
-    pageSize: number;
-}
-
-// ============================================
-// API RESPONSE TYPES
-// ============================================
-
-export interface ApiResponse<T> {
-    success: boolean;
-    data: T;
-    message?: string;
-}
-
+// API Response Types
 export interface PaginatedResponse<T> {
-    items: T[];
+    data: T[];
     total: number;
     page: number;
     pageSize: number;
     totalPages: number;
 }
 
+export interface ApiResponse<T = unknown> {
+    success: boolean;
+    data?: T;
+    error?: string;
+    message?: string;
+}
+
 export interface ApiError {
-    success: false;
-    error: {
-        code: string;
-        message: string;
-        details?: unknown;
-    };
+    message: string;
+    code?: string;
+    statusCode: number;
+}
+
+// Filter Types
+export interface ProductFilters {
+    categoryId?: string;
+    search?: string;
+    minPrice?: number;
+    maxPrice?: number;
+    brand?: string;
+    sortBy?: 'price' | 'name' | 'createdAt' | 'popular';
+    sortOrder?: 'asc' | 'desc';
+    page?: number;
+    pageSize?: number;
 }

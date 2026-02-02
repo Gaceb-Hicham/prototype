@@ -1,62 +1,106 @@
 /**
  * VELORA - Root Layout
- * Main app layout with providers and navigation
+ * Minimal, stable entry point
  */
 
 import { useEffect, useState } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { View, StyleSheet, Text } from 'react-native';
 import * as SplashScreen from 'expo-splash-screen';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { StripeProvider } from '@stripe/stripe-react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-// Prevent splash screen from auto-hiding
-SplashScreen.preventAutoHideAsync();
-
-// Stripe publishable key (use test key for development)
-const STRIPE_PUBLISHABLE_KEY = process.env.EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY || 'pk_test_placeholder';
+// Prevent auto-hide - wrap in try-catch to prevent crash
+try {
+    SplashScreen.preventAutoHideAsync();
+} catch (e) {
+    console.warn('SplashScreen.preventAutoHideAsync failed:', e);
+}
 
 export default function RootLayout() {
-    const [appIsReady, setAppIsReady] = useState(false);
+    const [isReady, setIsReady] = useState(false);
+    const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
-        async function prepare() {
+        let isMounted = true;
+
+        const init = async () => {
             try {
-                // Add any app initialization here
-                await new Promise(resolve => setTimeout(resolve, 500));
+                // Minimal initialization delay
+                await new Promise(resolve => setTimeout(resolve, 100));
+
+                if (isMounted) {
+                    setIsReady(true);
+                }
             } catch (e) {
-                console.warn(e);
-            } finally {
-                setAppIsReady(true);
+                console.error('Init error:', e);
+                if (isMounted) {
+                    setError(String(e));
+                    setIsReady(true); // Still set ready to hide splash
+                }
             }
-        }
-        prepare();
+        };
+
+        init();
+
+        return () => {
+            isMounted = false;
+        };
     }, []);
 
     useEffect(() => {
-        if (appIsReady) {
-            SplashScreen.hideAsync();
+        if (isReady) {
+            // Hide splash screen
+            SplashScreen.hideAsync().catch((e) => {
+                console.warn('SplashScreen.hideAsync failed:', e);
+            });
         }
-    }, [appIsReady]);
+    }, [isReady]);
 
-    if (!appIsReady) {
+    // Show nothing while loading - native splash is visible
+    if (!isReady) {
         return null;
     }
 
+    // Show error if something went wrong
+    if (error) {
+        return (
+            <View style={styles.errorContainer}>
+                <Text style={styles.errorText}>Erreur: {error}</Text>
+            </View>
+        );
+    }
+
     return (
-        <StripeProvider publishableKey={STRIPE_PUBLISHABLE_KEY}>
-            <SafeAreaProvider>
-                <GestureHandlerRootView style={{ flex: 1 }}>
-                    <StatusBar style="auto" />
-                    <Stack screenOptions={{ headerShown: false }}>
-                        <Stack.Screen name="(tabs)" />
-                        <Stack.Screen name="(auth)" />
-                        <Stack.Screen name="(shop)" />
-                        <Stack.Screen name="product/[id]" />
-                    </Stack>
-                </GestureHandlerRootView>
-            </SafeAreaProvider>
-        </StripeProvider>
+        <SafeAreaProvider>
+            <GestureHandlerRootView style={styles.container}>
+                <StatusBar style="auto" />
+                <Stack screenOptions={{ headerShown: false }}>
+                    <Stack.Screen name="(tabs)" />
+                    <Stack.Screen name="(auth)" />
+                    <Stack.Screen name="(shop)" />
+                    <Stack.Screen name="product/[id]" />
+                </Stack>
+            </GestureHandlerRootView>
+        </SafeAreaProvider>
     );
 }
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+    },
+    errorContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: '#1A1A2E',
+        padding: 20,
+    },
+    errorText: {
+        color: 'white',
+        fontSize: 16,
+        textAlign: 'center',
+    },
+});

@@ -17,6 +17,9 @@ export const STRIPE_CONFIG = {
     COUNTRY: 'DZ',   // Algeria
 } as const;
 
+// Stripe publishable key shorthand
+export const STRIPE_PUBLISHABLE_KEY = STRIPE_CONFIG.PUBLISHABLE_KEY;
+
 // App Configuration
 export const APP_CONFIG = {
     NAME: 'VELORA',

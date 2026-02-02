@@ -1,6 +1,5 @@
 /**
  * VELORA - CategoryCard Component
- * Elegant category display with gradient overlay
  */
 
 import React from 'react';
@@ -14,30 +13,17 @@ import {
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { FadeInRight } from 'react-native-reanimated';
-import { Colors, Typography, BorderRadius, Spacing, Shadows } from '@/constants';
+import { Colors, Typography, Spacing, BorderRadius, Shadows } from '@/constants';
 import type { Category } from '@/types';
 
 const { width } = Dimensions.get('window');
 
-type CardSize = 'small' | 'medium' | 'large';
-
 interface CategoryCardProps {
     category: Category;
     onPress: () => void;
-    size?: CardSize;
+    size?: 'small' | 'medium' | 'large';
     index?: number;
 }
-
-const getCardDimensions = (size: CardSize) => {
-    switch (size) {
-        case 'small':
-            return { width: 100, height: 120 };
-        case 'large':
-            return { width: width - Spacing[6] * 2, height: 180 };
-        default:
-            return { width: (width - Spacing[6] * 3) / 2, height: 140 };
-    }
-};
 
 export const CategoryCard: React.FC<CategoryCardProps> = ({
     category,
@@ -45,43 +31,52 @@ export const CategoryCard: React.FC<CategoryCardProps> = ({
     size = 'medium',
     index = 0,
 }) => {
-    const dimensions = getCardDimensions(size);
+    const getCardDimensions = () => {
+        switch (size) {
+            case 'small':
+                return { width: 100, height: 120 };
+            case 'large':
+                return { width: width - Spacing[6] * 2, height: 180 };
+            default:
+                return { width: (width - Spacing[6] * 3) / 2, height: 140 };
+        }
+    };
+
+    const dimensions = getCardDimensions();
+    const imageUrl = category.imageUrl || 'https://via.placeholder.com/300';
 
     return (
-        <Animated.View
-            entering={FadeInRight.delay(index * 80).springify()}
-            style={[styles.container, { width: dimensions.width }]}
-        >
+        <Animated.View entering={FadeInRight.delay(index * 100).springify()}>
             <TouchableOpacity
+                style={[styles.container, { width: dimensions.width, height: dimensions.height }]}
                 onPress={onPress}
                 activeOpacity={0.9}
-                style={[styles.touchable, { height: dimensions.height }]}
             >
                 <Image
-                    source={{ uri: category.imageUrl }}
+                    source={{ uri: imageUrl }}
                     style={styles.image}
                     contentFit="cover"
-                    transition={300}
+                    transition={200}
                 />
-
                 <LinearGradient
                     colors={['transparent', 'rgba(26, 26, 46, 0.8)']}
                     style={styles.gradient}
                 />
 
+                {/* Accent Line */}
+                <View style={styles.accentLine} />
+
+                {/* Content */}
                 <View style={styles.content}>
                     <Text style={[styles.name, size === 'small' && styles.nameSmall]}>
                         {category.name}
                     </Text>
                     {category.productCount !== undefined && size !== 'small' && (
                         <Text style={styles.count}>
-                            {category.productCount} produits
+                            {category.productCount} articles
                         </Text>
                     )}
                 </View>
-
-                {/* Gold accent line */}
-                <View style={styles.accentLine} />
             </TouchableOpacity>
         </Animated.View>
     );
@@ -89,14 +84,10 @@ export const CategoryCard: React.FC<CategoryCardProps> = ({
 
 const styles = StyleSheet.create({
     container: {
-        marginRight: Spacing[3],
-        marginBottom: Spacing[3],
-        ...Shadows.lg,
-    },
-    touchable: {
         borderRadius: BorderRadius.xl,
         overflow: 'hidden',
-        position: 'relative',
+        marginRight: Spacing[3],
+        ...Shadows.md,
     },
     image: {
         ...StyleSheet.absoluteFillObject,
@@ -104,37 +95,35 @@ const styles = StyleSheet.create({
     gradient: {
         ...StyleSheet.absoluteFillObject,
     },
+    accentLine: {
+        position: 'absolute',
+        bottom: 0,
+        left: 0,
+        right: 0,
+        height: 3,
+        backgroundColor: Colors.secondary.DEFAULT,
+    },
     content: {
         position: 'absolute',
         bottom: 0,
         left: 0,
         right: 0,
-        padding: Spacing[4],
+        padding: Spacing[3],
     },
     name: {
         fontFamily: Typography.fontFamily.serifBold,
         fontSize: Typography.fontSize.lg,
         color: Colors.white,
-        textShadowColor: 'rgba(0, 0, 0, 0.5)',
-        textShadowOffset: { width: 0, height: 1 },
-        textShadowRadius: 3,
     },
     nameSmall: {
-        fontSize: Typography.fontSize.base,
+        fontSize: Typography.fontSize.sm,
     },
     count: {
         fontFamily: Typography.fontFamily.sans,
-        fontSize: Typography.fontSize.sm,
+        fontSize: Typography.fontSize.xs,
         color: Colors.accent.light,
         marginTop: Spacing[1],
     },
-    accentLine: {
-        position: 'absolute',
-        bottom: 0,
-        left: Spacing[4],
-        right: Spacing[4],
-        height: 2,
-        backgroundColor: Colors.secondary.DEFAULT,
-        borderRadius: BorderRadius.full,
-    },
 });
+
+export default CategoryCard;

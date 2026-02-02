@@ -1,15 +1,14 @@
 /**
  * VELORA - Home Screen
- * Product discovery feed with trending and new items
+ * Product discovery feed
  */
 
-import React, { useCallback, useEffect } from 'react';
+import React, { useCallback } from 'react';
 import {
     View,
     Text,
     StyleSheet,
     ScrollView,
-    FlatList,
     RefreshControl,
     Dimensions,
     TouchableOpacity,
@@ -22,7 +21,7 @@ import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, Typography, Spacing, BorderRadius, Shadows, APP_CONFIG } from '@/constants';
 import { ProductCard, CategoryCard, Button } from '@/components';
-import { useProductsStore } from '@/stores';
+import { useProductsStore, useCartStore } from '@/stores';
 import type { Product, Category } from '@/types';
 
 const { width } = Dimensions.get('window');
@@ -40,19 +39,17 @@ const MOCK_PRODUCTS: Product[] = [
     { id: '2', name: 'Sac Cuir Premium', slug: 'sac-cuir', description: '', categoryId: '2', brand: 'Michael Kors', isActive: true, createdAt: '', images: [{ id: '2', url: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=400', isPrimary: true, sortOrder: 0 }] },
     { id: '3', name: 'Parfum Rose Intense', slug: 'parfum-rose', description: '', categoryId: '3', brand: 'Dior', isActive: true, createdAt: '', images: [{ id: '3', url: 'https://images.unsplash.com/photo-1541643600914-78b084683601?w=400', isPrimary: true, sortOrder: 0 }] },
     { id: '4', name: 'Collier Perles Fines', slug: 'collier-perles', description: '', categoryId: '4', brand: 'Swarovski', isActive: true, createdAt: '', images: [{ id: '4', url: 'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=400', isPrimary: true, sortOrder: 0 }] },
-    { id: '5', name: 'Robe Cocktail Chic', slug: 'robe-cocktail', description: '', categoryId: '1', brand: 'H&M', isActive: true, createdAt: '', images: [{ id: '5', url: 'https://images.unsplash.com/photo-1496747611176-843222e1e57c?w=400', isPrimary: true, sortOrder: 0 }] },
-    { id: '6', name: 'Pochette Soirée', slug: 'pochette-soiree', description: '', categoryId: '2', brand: 'Guess', isActive: true, createdAt: '', images: [{ id: '6', url: 'https://images.unsplash.com/photo-1566150905458-1bf1fc113f0d?w=400', isPrimary: true, sortOrder: 0 }] },
 ];
 
 export default function HomeScreen() {
     const router = useRouter();
     const insets = useSafeAreaInsets();
-    const { isLoadingDiscovery, setLoadingDiscovery } = useProductsStore();
     const [refreshing, setRefreshing] = React.useState(false);
+    const { getItemCount } = useCartStore();
+    const { setSelectedCategory } = useProductsStore();
 
     const onRefresh = useCallback(() => {
         setRefreshing(true);
-        // Simulate API call
         setTimeout(() => setRefreshing(false), 1500);
     }, []);
 
@@ -61,19 +58,10 @@ export default function HomeScreen() {
     };
 
     const handleCategoryPress = (category: Category) => {
-        router.push(`/categories?selected=${category.id}`);
+        // Store selected category and navigate
+        setSelectedCategory(category);
+        router.push('/(tabs)/categories');
     };
-
-    const renderProduct = ({ item, index }: { item: Product; index: number }) => (
-        <ProductCard
-            product={item}
-            showPrice={false}
-            onPress={() => handleProductPress(item)}
-            index={index}
-            isTrending={index < 2}
-            isNew={index === 2 || index === 4}
-        />
-    );
 
     return (
         <View style={[styles.container, { paddingTop: insets.top }]}>
@@ -100,6 +88,17 @@ export default function HomeScreen() {
                         <TouchableOpacity style={styles.iconButton}>
                             <Ionicons name="heart-outline" size={24} color={Colors.primary.DEFAULT} />
                         </TouchableOpacity>
+                        <TouchableOpacity
+                            style={styles.iconButton}
+                            onPress={() => router.push('/(tabs)/cart')}
+                        >
+                            <Ionicons name="cart-outline" size={24} color={Colors.primary.DEFAULT} />
+                            {getItemCount() > 0 && (
+                                <View style={styles.cartBadge}>
+                                    <Text style={styles.cartBadgeText}>{getItemCount()}</Text>
+                                </View>
+                            )}
+                        </TouchableOpacity>
                     </View>
                 </Animated.View>
 
@@ -119,7 +118,7 @@ export default function HomeScreen() {
                         <Text style={styles.heroSubtitle}>Découvrez les nouvelles tendances</Text>
                         <Button
                             title="Explorer"
-                            onPress={() => router.push('/categories')}
+                            onPress={() => router.push('/(tabs)/categories')}
                             variant="gold"
                             size="md"
                             style={styles.heroButton}
@@ -131,7 +130,7 @@ export default function HomeScreen() {
                 <View style={styles.section}>
                     <View style={styles.sectionHeader}>
                         <Text style={styles.sectionTitle}>Catégories</Text>
-                        <TouchableOpacity onPress={() => router.push('/categories')}>
+                        <TouchableOpacity onPress={() => router.push('/(tabs)/categories')}>
                             <Text style={styles.seeAll}>Voir tout</Text>
                         </TouchableOpacity>
                     </View>
@@ -173,7 +172,7 @@ export default function HomeScreen() {
                             onPress={() => handleProductPress(product)}
                             index={index}
                             isTrending={index < 2}
-                            isNew={index === 2 || index === 4}
+                            isNew={index === 2 || index === 3}
                         />
                     ))}
                 </View>
@@ -221,6 +220,22 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         ...Shadows.sm,
+    },
+    cartBadge: {
+        position: 'absolute',
+        top: -2,
+        right: -2,
+        backgroundColor: Colors.secondary.DEFAULT,
+        borderRadius: 10,
+        minWidth: 18,
+        height: 18,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    cartBadgeText: {
+        color: Colors.white,
+        fontSize: 10,
+        fontWeight: 'bold',
     },
     heroBanner: {
         height: 220,

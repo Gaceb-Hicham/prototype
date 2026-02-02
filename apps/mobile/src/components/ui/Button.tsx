@@ -1,6 +1,5 @@
 /**
  * VELORA - Button Component
- * Elegant, luxurious button styles
  */
 
 import React from 'react';
@@ -12,22 +11,16 @@ import {
     ViewStyle,
     TextStyle,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import { Colors, Typography, BorderRadius, Spacing, Shadows } from '@/constants';
-
-type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'gold';
-type ButtonSize = 'sm' | 'md' | 'lg';
+import { Colors, Typography, Spacing, BorderRadius, Shadows } from '@/constants';
 
 interface ButtonProps {
     title: string;
     onPress: () => void;
-    variant?: ButtonVariant;
-    size?: ButtonSize;
+    variant?: 'primary' | 'secondary' | 'outline' | 'gold' | 'ghost';
+    size?: 'sm' | 'md' | 'lg';
+    fullWidth?: boolean;
     disabled?: boolean;
     loading?: boolean;
-    fullWidth?: boolean;
-    icon?: React.ReactNode;
-    iconPosition?: 'left' | 'right';
     style?: ViewStyle;
     textStyle?: TextStyle;
 }
@@ -37,199 +30,125 @@ export const Button: React.FC<ButtonProps> = ({
     onPress,
     variant = 'primary',
     size = 'md',
+    fullWidth = false,
     disabled = false,
     loading = false,
-    fullWidth = false,
-    icon,
-    iconPosition = 'left',
     style,
     textStyle,
 }) => {
-    const isDisabled = disabled || loading;
+    const getButtonStyle = (): ViewStyle => {
+        const baseStyle: ViewStyle = {
+            borderRadius: BorderRadius.xl,
+            alignItems: 'center',
+            justifyContent: 'center',
+        };
 
-    const getButtonStyle = (): ViewStyle[] => {
-        const base: ViewStyle[] = [
-            styles.base,
-            styles[`size_${size}`],
-            fullWidth && styles.fullWidth,
-        ];
-
-        if (variant === 'outline') {
-            base.push(styles.outline);
-        } else if (variant === 'ghost') {
-            base.push(styles.ghost);
+        // Size styles
+        switch (size) {
+            case 'sm':
+                baseStyle.paddingVertical = Spacing[2];
+                baseStyle.paddingHorizontal = Spacing[4];
+                break;
+            case 'lg':
+                baseStyle.paddingVertical = Spacing[5];
+                baseStyle.paddingHorizontal = Spacing[8];
+                break;
+            default:
+                baseStyle.paddingVertical = Spacing[4];
+                baseStyle.paddingHorizontal = Spacing[6];
         }
 
-        if (isDisabled) {
-            base.push(styles.disabled);
+        // Variant styles
+        switch (variant) {
+            case 'primary':
+                baseStyle.backgroundColor = Colors.primary.DEFAULT;
+                break;
+            case 'secondary':
+                baseStyle.backgroundColor = Colors.secondary.DEFAULT;
+                break;
+            case 'gold':
+                baseStyle.backgroundColor = Colors.secondary.DEFAULT;
+                Object.assign(baseStyle, Shadows.gold);
+                break;
+            case 'outline':
+                baseStyle.backgroundColor = 'transparent';
+                baseStyle.borderWidth = 1.5;
+                baseStyle.borderColor = Colors.primary.DEFAULT;
+                break;
+            case 'ghost':
+                baseStyle.backgroundColor = 'transparent';
+                break;
         }
 
-        return base.filter(Boolean) as ViewStyle[];
+        if (disabled) {
+            baseStyle.opacity = 0.5;
+        }
+
+        if (fullWidth) {
+            baseStyle.width = '100%';
+        }
+
+        return baseStyle;
     };
 
-    const getTextColor = (): string => {
-        if (isDisabled) return Colors.neutral[400];
+    const getTextStyle = (): TextStyle => {
+        const baseTextStyle: TextStyle = {
+            fontFamily: Typography.fontFamily.sansSemiBold,
+        };
+
+        // Size styles
+        switch (size) {
+            case 'sm':
+                baseTextStyle.fontSize = Typography.fontSize.sm;
+                break;
+            case 'lg':
+                baseTextStyle.fontSize = Typography.fontSize.md;
+                break;
+            default:
+                baseTextStyle.fontSize = Typography.fontSize.base;
+        }
+
+        // Variant text colors
         switch (variant) {
+            case 'primary':
+                baseTextStyle.color = Colors.white;
+                break;
+            case 'secondary':
+            case 'gold':
+                baseTextStyle.color = Colors.primary.DEFAULT;
+                break;
             case 'outline':
             case 'ghost':
-                return Colors.primary.DEFAULT;
-            case 'gold':
-                return Colors.primary.DEFAULT;
-            default:
-                return Colors.white;
+                baseTextStyle.color = Colors.primary.DEFAULT;
+                break;
         }
+
+        return baseTextStyle;
     };
-
-    const renderContent = () => (
-        <>
-            {loading ? (
-                <ActivityIndicator color={getTextColor()} size="small" />
-            ) : (
-                <>
-                    {icon && iconPosition === 'left' && icon}
-                    <Text
-                        style={[
-                            styles.text,
-                            styles[`text_${size}`],
-                            { color: getTextColor() },
-                            icon && iconPosition === 'left' && styles.textWithIconLeft,
-                            icon && iconPosition === 'right' && styles.textWithIconRight,
-                            textStyle,
-                        ]}
-                    >
-                        {title}
-                    </Text>
-                    {icon && iconPosition === 'right' && icon}
-                </>
-            )}
-        </>
-    );
-
-    // Gold variant uses gradient
-    if (variant === 'gold' && !isDisabled) {
-        return (
-            <TouchableOpacity
-                onPress={onPress}
-                disabled={isDisabled}
-                activeOpacity={0.8}
-                style={[...getButtonStyle(), style]}
-            >
-                <LinearGradient
-                    colors={[Colors.secondary.light, Colors.secondary.DEFAULT, Colors.secondary.dark]}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 1 }}
-                    style={[styles.gradient, styles[`size_${size}`]]}
-                >
-                    {renderContent()}
-                </LinearGradient>
-            </TouchableOpacity>
-        );
-    }
-
-    // Primary variant uses gradient
-    if (variant === 'primary' && !isDisabled) {
-        return (
-            <TouchableOpacity
-                onPress={onPress}
-                disabled={isDisabled}
-                activeOpacity={0.8}
-                style={[...getButtonStyle(), Shadows.md, style]}
-            >
-                <LinearGradient
-                    colors={[Colors.primary.light, Colors.primary.DEFAULT]}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 1 }}
-                    style={[styles.gradient, styles[`size_${size}`]]}
-                >
-                    {renderContent()}
-                </LinearGradient>
-            </TouchableOpacity>
-        );
-    }
 
     return (
         <TouchableOpacity
+            style={[styles.button, getButtonStyle(), style]}
             onPress={onPress}
-            disabled={isDisabled}
+            disabled={disabled || loading}
             activeOpacity={0.7}
-            style={[
-                ...getButtonStyle(),
-                variant === 'secondary' && styles.secondary,
-                style,
-            ]}
         >
-            {renderContent()}
+            {loading ? (
+                <ActivityIndicator
+                    color={variant === 'primary' ? Colors.white : Colors.primary.DEFAULT}
+                    size="small"
+                />
+            ) : (
+                <Text style={[getTextStyle(), textStyle]}>{title}</Text>
+            )}
         </TouchableOpacity>
     );
 };
 
 const styles = StyleSheet.create({
-    base: {
+    button: {
         flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        borderRadius: BorderRadius.lg,
-        overflow: 'hidden',
-    },
-    gradient: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        width: '100%',
-    },
-    fullWidth: {
-        width: '100%',
-    },
-
-    // Sizes
-    size_sm: {
-        height: 36,
-        paddingHorizontal: Spacing[4],
-    },
-    size_md: {
-        height: 48,
-        paddingHorizontal: Spacing[6],
-    },
-    size_lg: {
-        height: 56,
-        paddingHorizontal: Spacing[8],
-    },
-
-    // Variants
-    secondary: {
-        backgroundColor: Colors.accent.DEFAULT,
-    },
-    outline: {
-        backgroundColor: 'transparent',
-        borderWidth: 1.5,
-        borderColor: Colors.primary.DEFAULT,
-    },
-    ghost: {
-        backgroundColor: 'transparent',
-    },
-    disabled: {
-        backgroundColor: Colors.neutral[200],
-        borderColor: Colors.neutral[200],
-    },
-
-    // Text
-    text: {
-        fontFamily: Typography.fontFamily.sansSemiBold,
-        letterSpacing: Typography.letterSpacing.wide,
-    },
-    text_sm: {
-        fontSize: Typography.fontSize.sm,
-    },
-    text_md: {
-        fontSize: Typography.fontSize.base,
-    },
-    text_lg: {
-        fontSize: Typography.fontSize.md,
-    },
-    textWithIconLeft: {
-        marginLeft: Spacing[2],
-    },
-    textWithIconRight: {
-        marginRight: Spacing[2],
     },
 });
+
+export default Button;

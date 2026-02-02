@@ -23,9 +23,18 @@ class ApiService {
         // Request interceptor for auth token
         this.client.interceptors.request.use(
             async (config) => {
-                const token = await SecureStore.getItemAsync('velora-token');
-                if (token) {
-                    config.headers.Authorization = `Bearer ${token}`;
+                // Token is stored in velora-auth by zustand persist
+                const authData = await SecureStore.getItemAsync('velora-auth');
+                if (authData) {
+                    try {
+                        const parsed = JSON.parse(authData);
+                        const token = parsed?.state?.token;
+                        if (token) {
+                            config.headers.Authorization = `Bearer ${token}`;
+                        }
+                    } catch (e) {
+                        console.warn('Failed to parse auth data:', e);
+                    }
                 }
                 return config;
             },
@@ -37,8 +46,8 @@ class ApiService {
             (response) => response,
             (error: AxiosError) => {
                 if (error.response?.status === 401) {
-                    // Handle token expiration
-                    SecureStore.deleteItemAsync('velora-token');
+                    // Handle token expiration - clear auth data
+                    SecureStore.deleteItemAsync('velora-auth');
                 }
                 return Promise.reject(error);
             }

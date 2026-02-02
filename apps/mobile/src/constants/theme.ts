@@ -73,6 +73,13 @@ export const Colors = {
         900: '#212121',
     },
 
+    // Border Colors
+    border: {
+        light: '#E0E0E0',
+        DEFAULT: '#BDBDBD',
+        dark: '#9E9E9E',
+    },
+
     // Utility
     white: '#FFFFFF',
     black: '#000000',
@@ -81,14 +88,15 @@ export const Colors = {
 } as const;
 
 export const Typography = {
-    // Font Families
+    // Font Families - Using system fonts that work on iOS/Android
+    // Custom fonts can be loaded later and will override these
     fontFamily: {
-        serif: 'PlayfairDisplay',
-        serifBold: 'PlayfairDisplay-Bold',
-        sans: 'Inter',
-        sansMedium: 'Inter-Medium',
-        sansSemiBold: 'Inter-SemiBold',
-        sansBold: 'Inter-Bold',
+        serif: 'System', // Will use default serif when custom fonts loaded
+        serifBold: 'System',
+        sans: 'System',
+        sansMedium: 'System',
+        sansSemiBold: 'System',
+        sansBold: 'System',
     },
 
     // Font Sizes

@@ -7,7 +7,7 @@
         "icon": "./assets/icon.png",
         "scheme": "velora",
         "userInterfaceStyle": "automatic",
-        "newArchEnabled": true,
+        "newArchEnabled": false,
         "splash": {
             "image": "./assets/splash.png",
             "resizeMode": "contain",
@@ -25,11 +25,7 @@
                 "foregroundImage": "./assets/adaptive-icon.png",
                 "backgroundColor": "#1A1A2E"
             },
-            "package": "com.velora.app",
-            "permissions": [
-                "ACCESS_FINE_LOCATION",
-                "ACCESS_COARSE_LOCATION"
-            ]
+            "package": "com.velora.app"
         },
         "web": {
             "bundler": "metro",
@@ -39,25 +35,17 @@
         "plugins": [
             "expo-router",
             "expo-font",
-            "expo-location",
-            "expo-secure-store",
-            [
-                "@stripe/stripe-react-native",
-                {
-                    "merchantIdentifier": "merchant.com.velora.app",
-                    "enableGooglePay": true
-                }
-            ]
+            "expo-secure-store"
         ],
         "experiments": {
-            "typedRoutes": true
+            "typedRoutes": false
         },
         "extra": {
             "router": {
                 "origin": false
             },
             "eas": {
-                "projectId": "your-eas-project-id"
+                "projectId": "velora-mobile-app"
             }
         }
     }

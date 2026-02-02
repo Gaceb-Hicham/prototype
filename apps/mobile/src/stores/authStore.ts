@@ -1,32 +1,12 @@
 /**
- * VELORA - Auth Store
+ * VELORA - Authentication Store
  * User authentication state management
  */
 
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import * as SecureStore from 'expo-secure-store';
-import type { User, Address } from '@/types';
-
-interface AuthState {
-    // State
-    user: User | null;
-    token: string | null;
-    isAuthenticated: boolean;
-    isLoading: boolean;
-    addresses: Address[];
-
-    // Actions
-    setUser: (user: User | null) => void;
-    setToken: (token: string | null) => void;
-    setAddresses: (addresses: Address[]) => void;
-    addAddress: (address: Address) => void;
-    updateAddress: (address: Address) => void;
-    removeAddress: (addressId: string) => void;
-    login: (user: User, token: string) => void;
-    logout: () => void;
-    setLoading: (loading: boolean) => void;
-}
+import type { User } from '@/types';
 
 // Custom storage adapter for Expo SecureStore
 const secureStorage = {
@@ -42,15 +22,33 @@ const secureStorage = {
     },
 };
 
+interface AuthState {
+    // State
+    user: User | null;
+    token: string | null;
+    isAuthenticated: boolean;
+    isLoading: boolean;
+    error: string | null;
+
+    // Actions
+    setUser: (user: User | null) => void;
+    setToken: (token: string | null) => void;
+    setLoading: (loading: boolean) => void;
+    setError: (error: string | null) => void;
+    login: (user: User, token: string) => void;
+    logout: () => void;
+    clearError: () => void;
+}
+
 export const useAuthStore = create<AuthState>()(
     persist(
         (set) => ({
-            // Initial State
+            // Initial state
             user: null,
             token: null,
             isAuthenticated: false,
-            isLoading: true,
-            addresses: [],
+            isLoading: false,
+            error: null,
 
             // Actions
             setUser: (user) =>
@@ -59,25 +57,11 @@ export const useAuthStore = create<AuthState>()(
             setToken: (token) =>
                 set({ token }),
 
-            setAddresses: (addresses) =>
-                set({ addresses }),
+            setLoading: (isLoading) =>
+                set({ isLoading }),
 
-            addAddress: (address) =>
-                set((state) => ({
-                    addresses: [...state.addresses, address],
-                })),
-
-            updateAddress: (address) =>
-                set((state) => ({
-                    addresses: state.addresses.map((a) =>
-                        a.id === address.id ? address : a
-                    ),
-                })),
-
-            removeAddress: (addressId) =>
-                set((state) => ({
-                    addresses: state.addresses.filter((a) => a.id !== addressId),
-                })),
+            setError: (error) =>
+                set({ error }),
 
             login: (user, token) =>
                 set({
@@ -85,6 +69,7 @@ export const useAuthStore = create<AuthState>()(
                     token,
                     isAuthenticated: true,
                     isLoading: false,
+                    error: null,
                 }),
 
             logout: () =>
@@ -92,11 +77,12 @@ export const useAuthStore = create<AuthState>()(
                     user: null,
                     token: null,
                     isAuthenticated: false,
-                    addresses: [],
+                    isLoading: false,
+                    error: null,
                 }),
 
-            setLoading: (isLoading) =>
-                set({ isLoading }),
+            clearError: () =>
+                set({ error: null }),
         }),
         {
             name: 'velora-auth',
@@ -105,7 +91,6 @@ export const useAuthStore = create<AuthState>()(
                 user: state.user,
                 token: state.token,
                 isAuthenticated: state.isAuthenticated,
-                addresses: state.addresses,
             }),
         }
     )

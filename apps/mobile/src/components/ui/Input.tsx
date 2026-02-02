@@ -1,128 +1,110 @@
 /**
  * VELORA - Input Component
- * Elegant text input with floating label
  */
 
 import React, { useState } from 'react';
 import {
     View,
-    TextInput,
     Text,
+    TextInput,
     StyleSheet,
-    TouchableOpacity,
-    TextInputProps,
     ViewStyle,
+    TextStyle,
+    TextInputProps,
+    TouchableOpacity,
 } from 'react-native';
-import Animated, {
-    useSharedValue,
-    useAnimatedStyle,
-    withTiming,
-    interpolate,
-} from 'react-native-reanimated';
-import { Colors, Typography, BorderRadius, Spacing } from '@/constants';
+import { Ionicons } from '@expo/vector-icons';
+import { Colors, Typography, Spacing, BorderRadius } from '@/constants';
 
 interface InputProps extends TextInputProps {
-    label: string;
+    label?: string;
     error?: string;
     hint?: string;
-    icon?: React.ReactNode;
-    rightIcon?: React.ReactNode;
+    leftIcon?: string;
+    rightIcon?: string;
+    onRightIconPress?: () => void;
     containerStyle?: ViewStyle;
+    inputStyle?: TextStyle;
 }
 
 export const Input: React.FC<InputProps> = ({
     label,
     error,
     hint,
-    icon,
+    leftIcon,
     rightIcon,
+    onRightIconPress,
     containerStyle,
-    value,
-    onFocus,
-    onBlur,
+    inputStyle,
+    secureTextEntry,
     ...props
 }) => {
     const [isFocused, setIsFocused] = useState(false);
-    const labelPosition = useSharedValue(value ? 1 : 0);
-
-    const handleFocus = (e: any) => {
-        setIsFocused(true);
-        labelPosition.value = withTiming(1, { duration: 200 });
-        onFocus?.(e);
-    };
-
-    const handleBlur = (e: any) => {
-        setIsFocused(false);
-        if (!value) {
-            labelPosition.value = withTiming(0, { duration: 200 });
-        }
-        onBlur?.(e);
-    };
-
-    const animatedLabelStyle = useAnimatedStyle(() => {
-        const translateY = interpolate(labelPosition.value, [0, 1], [0, -24]);
-        const scale = interpolate(labelPosition.value, [0, 1], [1, 0.85]);
-
-        return {
-            transform: [{ translateY }, { scale }],
-        };
-    });
+    const [isSecure, setIsSecure] = useState(secureTextEntry);
 
     const getBorderColor = () => {
         if (error) return Colors.error.DEFAULT;
         if (isFocused) return Colors.secondary.DEFAULT;
-        return Colors.neutral[300];
+        return Colors.border?.light || Colors.neutral[300];
     };
 
     return (
         <View style={[styles.container, containerStyle]}>
-            <View
-                style={[
-                    styles.inputContainer,
-                    { borderColor: getBorderColor() },
-                    isFocused && styles.inputContainerFocused,
-                ]}
-            >
-                {icon && <View style={styles.iconLeft}>{icon}</View>}
+            {label && <Text style={styles.label}>{label}</Text>}
 
-                <View style={styles.inputWrapper}>
-                    <Animated.Text
-                        style={[
-                            styles.label,
-                            animatedLabelStyle,
-                            { color: isFocused ? Colors.secondary.DEFAULT : Colors.text.secondary },
-                        ]}
-                    >
-                        {label}
-                    </Animated.Text>
-
-                    <TextInput
-                        style={[
-                            styles.input,
-                            icon && styles.inputWithIcon,
-                            rightIcon && styles.inputWithRightIcon,
-                        ]}
-                        value={value}
-                        onFocus={handleFocus}
-                        onBlur={handleBlur}
-                        placeholderTextColor={Colors.text.tertiary}
-                        cursorColor={Colors.secondary.DEFAULT}
-                        {...props}
+            <View style={[styles.inputContainer, { borderColor: getBorderColor() }]}>
+                {leftIcon && (
+                    <Ionicons
+                        name={leftIcon as any}
+                        size={20}
+                        color={Colors.text.secondary}
+                        style={styles.leftIcon}
                     />
-                </View>
+                )}
 
-                {rightIcon && (
-                    <TouchableOpacity style={styles.iconRight}>
-                        {rightIcon}
+                <TextInput
+                    style={[
+                        styles.input,
+                        leftIcon && styles.inputWithLeftIcon,
+                        (rightIcon || secureTextEntry) && styles.inputWithRightIcon,
+                        inputStyle,
+                    ]}
+                    placeholderTextColor={Colors.text.tertiary}
+                    onFocus={() => setIsFocused(true)}
+                    onBlur={() => setIsFocused(false)}
+                    secureTextEntry={isSecure}
+                    {...props}
+                />
+
+                {secureTextEntry && (
+                    <TouchableOpacity
+                        style={styles.rightIcon}
+                        onPress={() => setIsSecure(!isSecure)}
+                    >
+                        <Ionicons
+                            name={isSecure ? 'eye-outline' : 'eye-off-outline'}
+                            size={20}
+                            color={Colors.text.secondary}
+                        />
+                    </TouchableOpacity>
+                )}
+
+                {rightIcon && !secureTextEntry && (
+                    <TouchableOpacity
+                        style={styles.rightIcon}
+                        onPress={onRightIconPress}
+                    >
+                        <Ionicons
+                            name={rightIcon as any}
+                            size={20}
+                            color={Colors.text.secondary}
+                        />
                     </TouchableOpacity>
                 )}
             </View>
 
-            {(error || hint) && (
-                <Text style={[styles.helperText, error && styles.errorText]}>
-                    {error || hint}
-                </Text>
-            )}
+            {error && <Text style={styles.error}>{error}</Text>}
+            {hint && !error && <Text style={styles.hint}>{hint}</Text>}
         </View>
     );
 };
@@ -131,58 +113,51 @@ const styles = StyleSheet.create({
     container: {
         marginBottom: Spacing[4],
     },
+    label: {
+        fontFamily: Typography.fontFamily.sansSemiBold,
+        fontSize: Typography.fontSize.sm,
+        color: Colors.text.primary,
+        marginBottom: Spacing[2],
+    },
     inputContainer: {
         flexDirection: 'row',
         alignItems: 'center',
-        borderWidth: 1.5,
-        borderRadius: BorderRadius.lg,
         backgroundColor: Colors.white,
-        minHeight: 56,
+        borderRadius: BorderRadius.xl,
+        borderWidth: 1.5,
         paddingHorizontal: Spacing[4],
     },
-    inputContainerFocused: {
-        backgroundColor: Colors.background.tertiary,
-    },
-    inputWrapper: {
-        flex: 1,
-        justifyContent: 'center',
-        paddingTop: Spacing[2],
-    },
-    label: {
-        position: 'absolute',
-        left: 0,
-        fontFamily: Typography.fontFamily.sans,
-        fontSize: Typography.fontSize.base,
-        backgroundColor: 'transparent',
-    },
     input: {
+        flex: 1,
         fontFamily: Typography.fontFamily.sans,
         fontSize: Typography.fontSize.base,
         color: Colors.text.primary,
-        paddingVertical: Spacing[2],
-        paddingTop: Spacing[3],
+        paddingVertical: Spacing[4],
     },
-    inputWithIcon: {
-        marginLeft: Spacing[2],
+    inputWithLeftIcon: {
+        paddingLeft: Spacing[2],
     },
     inputWithRightIcon: {
+        paddingRight: Spacing[2],
+    },
+    leftIcon: {
         marginRight: Spacing[2],
     },
-    iconLeft: {
-        marginRight: Spacing[2],
+    rightIcon: {
+        padding: Spacing[2],
     },
-    iconRight: {
-        marginLeft: Spacing[2],
-        padding: Spacing[1],
-    },
-    helperText: {
+    error: {
         fontFamily: Typography.fontFamily.sans,
         fontSize: Typography.fontSize.sm,
-        color: Colors.text.secondary,
-        marginTop: Spacing[1],
-        marginLeft: Spacing[4],
-    },
-    errorText: {
         color: Colors.error.DEFAULT,
+        marginTop: Spacing[1],
+    },
+    hint: {
+        fontFamily: Typography.fontFamily.sans,
+        fontSize: Typography.fontSize.sm,
+        color: Colors.text.tertiary,
+        marginTop: Spacing[1],
     },
 });
+
+export default Input;

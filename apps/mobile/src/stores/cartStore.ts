@@ -28,127 +28,105 @@ interface CartState {
     shopId: string | null;
     shop: Shop | null;
 
-    // Computed
-    itemCount: number;
-    subtotal: number;
-    deliveryFee: number;
-    total: number;
+    // Computed-like getters
+    getItemCount: () => number;
+    getSubtotal: () => number;
+    getTotal: () => number;
 
     // Actions
-    addItem: (shopProduct: ShopProduct, quantity?: number) => boolean;
-    removeItem: (shopProductId: string) => void;
-    updateQuantity: (shopProductId: string, quantity: number) => void;
+    addItem: (product: ShopProduct, quantity?: number, attributes?: { size?: string; color?: string }) => void;
+    removeItem: (itemId: string) => void;
+    updateQuantity: (itemId: string, quantity: number) => void;
     clearCart: () => void;
     setShop: (shop: Shop) => void;
 }
 
-const DELIVERY_FEE_BASE = 300; // 300 DZD base delivery fee
-
 export const useCartStore = create<CartState>()(
     persist(
         (set, get) => ({
-            // Initial State
+            // Initial state
             items: [],
             shopId: null,
             shop: null,
-            itemCount: 0,
-            subtotal: 0,
-            deliveryFee: 0,
-            total: 0,
+
+            // Getters
+            getItemCount: () => {
+                return get().items.reduce((sum, item) => sum + item.quantity, 0);
+            },
+
+            getSubtotal: () => {
+                return get().items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+            },
+
+            getTotal: () => {
+                const subtotal = get().getSubtotal();
+                // Add shipping or other charges here if needed
+                return subtotal;
+            },
 
             // Actions
-            addItem: (shopProduct, quantity = 1) => {
-                const state = get();
+            addItem: (product, quantity = 1, attributes) => {
+                const { items, shopId, shop } = get();
 
-                // Check if cart has items from different shop
-                if (state.shopId && state.shopId !== shopProduct.shopId) {
-                    // Can't add items from different shop
-                    return false;
+                // Check if adding from a different shop
+                if (shopId && shopId !== product.shopId) {
+                    // Clear cart if from different shop
+                    set({ items: [], shopId: product.shopId, shop: null });
                 }
 
-                const existingItem = state.items.find(
-                    (item) => item.shopProductId === shopProduct.id
+                const existingItemIndex = items.findIndex(
+                    (item) =>
+                        item.shopProductId === product.id &&
+                        item.selectedSize === attributes?.size &&
+                        item.selectedColor === attributes?.color
                 );
 
-                let newItems: CartItem[];
-
-                if (existingItem) {
-                    newItems = state.items.map((item) =>
-                        item.shopProductId === shopProduct.id
-                            ? { ...item, quantity: item.quantity + quantity }
-                            : item
-                    );
+                if (existingItemIndex > -1) {
+                    // Update existing item quantity
+                    const newItems = [...items];
+                    newItems[existingItemIndex].quantity += quantity;
+                    set({ items: newItems });
                 } else {
-                    newItems = [
-                        ...state.items,
-                        { shopProductId: shopProduct.id, shopProduct, quantity },
-                    ];
+                    // Add new item
+                    const newItem: CartItem = {
+                        id: `${product.id}-${Date.now()}`,
+                        shopProductId: product.id,
+                        productId: product.productId,
+                        productName: product.product?.name || 'Product',
+                        productImage: product.product?.images?.[0]?.url || '',
+                        shopName: product.shop?.name || 'Shop',
+                        price: product.price,
+                        quantity,
+                        selectedSize: attributes?.size,
+                        selectedColor: attributes?.color,
+                    };
+                    set({
+                        items: [...items, newItem],
+                        shopId: product.shopId,
+                    });
                 }
-
-                const subtotal = newItems.reduce(
-                    (sum, item) => sum + item.shopProduct.price * item.quantity,
-                    0
-                );
-                const deliveryFee = newItems.length > 0 ? DELIVERY_FEE_BASE : 0;
-
-                set({
-                    items: newItems,
-                    shopId: shopProduct.shopId,
-                    shop: shopProduct.shop,
-                    itemCount: newItems.reduce((sum, item) => sum + item.quantity, 0),
-                    subtotal,
-                    deliveryFee,
-                    total: subtotal + deliveryFee,
-                });
-
-                return true;
             },
 
-            removeItem: (shopProductId) => {
-                const state = get();
-                const newItems = state.items.filter(
-                    (item) => item.shopProductId !== shopProductId
-                );
-
-                const subtotal = newItems.reduce(
-                    (sum, item) => sum + item.shopProduct.price * item.quantity,
-                    0
-                );
-                const deliveryFee = newItems.length > 0 ? DELIVERY_FEE_BASE : 0;
-
+            removeItem: (itemId) => {
+                const { items } = get();
+                const newItems = items.filter((item) => item.id !== itemId);
                 set({
                     items: newItems,
-                    shopId: newItems.length > 0 ? state.shopId : null,
-                    shop: newItems.length > 0 ? state.shop : null,
-                    itemCount: newItems.reduce((sum, item) => sum + item.quantity, 0),
-                    subtotal,
-                    deliveryFee,
-                    total: subtotal + deliveryFee,
+                    shopId: newItems.length > 0 ? get().shopId : null,
                 });
             },
 
-            updateQuantity: (shopProductId, quantity) => {
+            updateQuantity: (itemId, quantity) => {
                 if (quantity <= 0) {
-                    get().removeItem(shopProductId);
+                    get().removeItem(itemId);
                     return;
                 }
 
-                const state = get();
-                const newItems = state.items.map((item) =>
-                    item.shopProductId === shopProductId ? { ...item, quantity } : item
+                const { items } = get();
+                const newItems = items.map((item) =>
+                    item.id === itemId ? { ...item, quantity } : item
                 );
-
-                const subtotal = newItems.reduce(
-                    (sum, item) => sum + item.shopProduct.price * item.quantity,
-                    0
-                );
-
-                set({
-                    items: newItems,
-                    itemCount: newItems.reduce((sum, item) => sum + item.quantity, 0),
-                    subtotal,
-                    total: subtotal + state.deliveryFee,
-                });
+                set({ items: newItems });
             },
 
             clearCart: () =>
@@ -156,10 +134,6 @@ export const useCartStore = create<CartState>()(
                     items: [],
                     shopId: null,
                     shop: null,
-                    itemCount: 0,
-                    subtotal: 0,
-                    deliveryFee: 0,
-                    total: 0,
                 }),
 
             setShop: (shop) =>
