@@ -118,7 +118,7 @@ export default function CartScreen() {
                 </View>
                 <Button
                     title="Passer la commande"
-                    onPress={() => console.log('Checkout')}
+                    onPress={() => router.push('/checkout')}
                     variant="primary"
                     fullWidth
                 />

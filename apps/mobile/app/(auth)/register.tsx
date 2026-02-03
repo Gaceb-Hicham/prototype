@@ -20,6 +20,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Colors, Typography, Spacing, BorderRadius, APP_CONFIG } from '@/constants';
 import { Input, Button } from '@/components';
 import { useAuthStore } from '@/stores';
+import { api, mockRegister } from '@/services';
 
 interface Styles {
     container: ViewStyle;
@@ -61,21 +62,23 @@ export default function RegisterScreen() {
         setError('');
 
         try {
-            await new Promise(resolve => setTimeout(resolve, 1000));
+            // Try API first
+            const response = await api.register({ email, password, fullName });
+            if (response.success && response.data) {
+                login(response.data.user, response.data.token);
+                router.replace('/(tabs)');
+                return;
+            }
+            throw new Error(response.message || "Erreur d'inscription");
+        } catch (err: any) {
+            // If API unavailable, use mock registration for demo
+            console.warn('API unavailable, using mock registration:', err.message);
 
-            const mockUser = {
-                id: '1',
-                email,
-                fullName,
-                role: 'customer' as const,
-                isActive: true,
-                createdAt: new Date().toISOString(),
-            };
+            await new Promise(resolve => setTimeout(resolve, 500));
 
-            login(mockUser, 'mock-token');
+            const mockResult = mockRegister({ email, fullName });
+            login(mockResult.user, mockResult.token);
             router.replace('/(tabs)');
-        } catch (err) {
-            setError('Erreur lors de l\'inscription');
         } finally {
             setLoading(false);
         }

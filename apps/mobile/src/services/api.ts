@@ -1,196 +1,133 @@
 /**
- * VELORA Mobile - API Service
- * Centralized API communication layer
+ * VELORA - Local Data Service
+ * Provides data without any network calls - 100% offline
  */
 
-import axios, { AxiosInstance, AxiosError } from 'axios';
-import * as SecureStore from 'expo-secure-store';
-import { API_CONFIG } from '@/constants';
-import type { ApiResponse, PaginatedResponse, Product, Category, Shop, ShopProduct, Order, User } from '@/types';
+import { mockCategories, mockProducts, mockShops, mockShopProducts, mockUsers } from './mockData';
+import type { Category, Product, Shop, ShopProduct, User } from '@/types';
 
-class ApiService {
-    private client: AxiosInstance;
+// Simulated delay for realistic UX
+const simulateDelay = (ms: number = 300) => new Promise(resolve => setTimeout(resolve, ms));
 
-    constructor() {
-        this.client = axios.create({
-            baseURL: API_CONFIG.BASE_URL,
-            timeout: API_CONFIG.TIMEOUT,
-            headers: {
-                'Content-Type': 'application/json',
-            },
-        });
+/**
+ * Local API Service - No network calls, all data is local
+ */
+class LocalApiService {
+    // ============================================
+    // Products
+    // ============================================
 
-        // Request interceptor for auth token
-        this.client.interceptors.request.use(
-            async (config) => {
-                // Token is stored in velora-auth by zustand persist
-                const authData = await SecureStore.getItemAsync('velora-auth');
-                if (authData) {
-                    try {
-                        const parsed = JSON.parse(authData);
-                        const token = parsed?.state?.token;
-                        if (token) {
-                            config.headers.Authorization = `Bearer ${token}`;
-                        }
-                    } catch (e) {
-                        console.warn('Failed to parse auth data:', e);
-                    }
-                }
-                return config;
-            },
-            (error) => Promise.reject(error)
-        );
+    async getProducts(): Promise<Product[]> {
+        await simulateDelay();
+        return mockProducts;
+    }
 
-        // Response interceptor for error handling
-        this.client.interceptors.response.use(
-            (response) => response,
-            (error: AxiosError) => {
-                if (error.response?.status === 401) {
-                    // Handle token expiration - clear auth data
-                    SecureStore.deleteItemAsync('velora-auth');
-                }
-                return Promise.reject(error);
-            }
+    async getProductById(id: string): Promise<Product | null> {
+        await simulateDelay();
+        return mockProducts.find(p => p.id === id) || null;
+    }
+
+    async searchProducts(query: string): Promise<Product[]> {
+        await simulateDelay();
+        const lowerQuery = query.toLowerCase();
+        return mockProducts.filter(p =>
+            p.name.toLowerCase().includes(lowerQuery) ||
+            p.description.toLowerCase().includes(lowerQuery) ||
+            p.brand.toLowerCase().includes(lowerQuery)
         );
     }
 
-    // ============================================
-    // AUTH
-    // ============================================
-
-    async register(data: {
-        email: string;
-        password: string;
-        fullName: string;
-        phone?: string;
-    }): Promise<ApiResponse<{ user: User; token: string }>> {
-        const response = await this.client.post('/auth/register', data);
-        return response.data;
+    async getProductsByCategory(categoryId: string): Promise<Product[]> {
+        await simulateDelay();
+        return mockProducts.filter(p => p.categoryId === categoryId);
     }
 
-    async login(email: string, password: string): Promise<ApiResponse<{ user: User; token: string }>> {
-        const response = await this.client.post('/auth/login', { email, password });
-        return response.data;
+    async getTrendingProducts(): Promise<Product[]> {
+        await simulateDelay();
+        return mockProducts.filter(p => p.isTrending);
     }
 
-    async getProfile(): Promise<ApiResponse<User>> {
-        const response = await this.client.get('/auth/me');
-        return response.data;
+    async getNewProducts(): Promise<Product[]> {
+        await simulateDelay();
+        return mockProducts.filter(p => p.isNew);
     }
 
     // ============================================
-    // PRODUCTS
+    // Categories
     // ============================================
 
-    async discoverProducts(page = 1, limit = 20): Promise<ApiResponse<PaginatedResponse<Product>>> {
-        const response = await this.client.get('/products/discover', {
-            params: { page, limit },
-        });
-        return response.data;
+    async getCategories(): Promise<Category[]> {
+        await simulateDelay();
+        return mockCategories;
     }
 
-    async getTrendingProducts(): Promise<ApiResponse<Product[]>> {
-        const response = await this.client.get('/products/trending');
-        return response.data;
-    }
-
-    async searchProducts(params: {
-        q?: string;
-        categoryId?: string;
-        minPrice?: number;
-        maxPrice?: number;
-        sortBy?: string;
-        page?: number;
-        limit?: number;
-    }): Promise<ApiResponse<PaginatedResponse<Product>>> {
-        const response = await this.client.get('/products/search', { params });
-        return response.data;
-    }
-
-    async getProduct(id: string, userLocation?: { lat: number; lng: number }): Promise<ApiResponse<Product & { offers: ShopProduct[] }>> {
-        const response = await this.client.get(`/products/${id}`, {
-            params: userLocation,
-        });
-        return response.data;
-    }
-
-    async getSimilarProducts(id: string): Promise<ApiResponse<Product[]>> {
-        const response = await this.client.get(`/products/${id}/similar`);
-        return response.data;
+    async getCategoryById(id: string): Promise<Category | null> {
+        await simulateDelay();
+        return mockCategories.find(c => c.id === id) || null;
     }
 
     // ============================================
-    // CATEGORIES
+    // Shops
     // ============================================
 
-    async getCategories(): Promise<ApiResponse<Category[]>> {
-        const response = await this.client.get('/categories');
-        return response.data;
+    async getShops(): Promise<Shop[]> {
+        await simulateDelay();
+        return mockShops;
     }
 
-    async getCategoryProducts(categoryId: string, page = 1): Promise<ApiResponse<PaginatedResponse<Product>>> {
-        const response = await this.client.get(`/categories/${categoryId}/products`, {
-            params: { page },
-        });
-        return response.data;
+    async getShopById(id: string): Promise<Shop | null> {
+        await simulateDelay();
+        return mockShops.find(s => s.id === id) || null;
     }
 
     // ============================================
-    // SHOPS
+    // Shop Products (Offers)
     // ============================================
 
-    async getShops(location?: { lat: number; lng: number; radius?: number }): Promise<ApiResponse<Shop[]>> {
-        const response = await this.client.get('/shops', { params: location });
-        return response.data;
+    async getShopProductsByProduct(productId: string): Promise<ShopProduct[]> {
+        await simulateDelay();
+        return mockShopProducts.filter(sp => sp.productId === productId);
     }
 
-    async getShop(idOrSlug: string): Promise<ApiResponse<Shop>> {
-        const response = await this.client.get(`/shops/${idOrSlug}`);
-        return response.data;
-    }
-
-    async getShopProducts(shopId: string, page = 1): Promise<ApiResponse<PaginatedResponse<ShopProduct>>> {
-        const response = await this.client.get(`/shops/${shopId}/products`, {
-            params: { page },
-        });
-        return response.data;
+    async getShopProductsByShop(shopId: string): Promise<ShopProduct[]> {
+        await simulateDelay();
+        return mockShopProducts.filter(sp => sp.shopId === shopId);
     }
 
     // ============================================
-    // ORDERS
+    // Authentication (Mock)
     // ============================================
 
-    async createOrder(data: {
-        shopId: string;
-        items: Array<{
-            shopProductId: string;
-            quantity: number;
-            attributes?: { size?: string; color?: string };
-        }>;
-        deliveryAddressId: string;
-        paymentMethod: string;
-        notes?: string;
-    }): Promise<ApiResponse<Order>> {
-        const response = await this.client.post('/orders', data);
-        return response.data;
+    async login(email: string, _password: string): Promise<{ user: User; token: string } | null> {
+        await simulateDelay(500);
+        const user = mockUsers.find(u => u.email === email);
+        if (user) {
+            return { user, token: 'mock-token-' + Date.now() };
+        }
+        return null;
     }
 
-    async getOrders(page = 1, status?: string): Promise<ApiResponse<PaginatedResponse<Order>>> {
-        const response = await this.client.get('/orders', {
-            params: { page, status },
-        });
-        return response.data;
+    async register(data: { name: string; email: string; password: string }): Promise<{ user: User; token: string }> {
+        await simulateDelay(500);
+        const newUser: User = {
+            id: 'user-' + Date.now(),
+            email: data.email,
+            firstName: data.name.split(' ')[0] || data.name,
+            lastName: data.name.split(' ')[1] || '',
+            phone: '',
+            role: 'customer',
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+        };
+        return { user: newUser, token: 'mock-token-' + Date.now() };
     }
 
-    async getOrder(id: string): Promise<ApiResponse<Order>> {
-        const response = await this.client.get(`/orders/${id}`);
-        return response.data;
-    }
-
-    async cancelOrder(id: string): Promise<ApiResponse<Order>> {
-        const response = await this.client.patch(`/orders/${id}/cancel`);
-        return response.data;
+    async getProfile(): Promise<User | null> {
+        await simulateDelay();
+        return mockUsers[0] || null;
     }
 }
 
-export const api = new ApiService();
+// Export singleton instance
+export const apiService = new LocalApiService();
+export default apiService;

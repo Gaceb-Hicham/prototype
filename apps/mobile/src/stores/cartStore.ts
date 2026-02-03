@@ -1,6 +1,6 @@
 /**
  * VELORA - Cart Store
- * Shopping cart state management
+ * Shopping cart state management with resilient storage
  */
 
 import { create } from 'zustand';
@@ -8,17 +8,35 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 import * as SecureStore from 'expo-secure-store';
 import type { CartItem, ShopProduct, Shop } from '@/types';
 
-// Custom storage adapter for Expo SecureStore
+// Custom storage adapter for Expo SecureStore with error handling
 const secureStorage = {
     getItem: async (name: string) => {
-        const value = await SecureStore.getItemAsync(name);
-        return value ?? null;
+        try {
+            const value = await SecureStore.getItemAsync(name);
+            return value ?? null;
+        } catch (e) {
+            console.warn('SecureStore.getItem failed:', e);
+            return null;
+        }
     },
     setItem: async (name: string, value: string) => {
-        await SecureStore.setItemAsync(name, value);
+        try {
+            // SecureStore has a 2048 byte limit - skip if too large
+            if (value.length > 2000) {
+                console.warn('Cart data too large for SecureStore, skipping persist');
+                return;
+            }
+            await SecureStore.setItemAsync(name, value);
+        } catch (e) {
+            console.warn('SecureStore.setItem failed:', e);
+        }
     },
     removeItem: async (name: string) => {
-        await SecureStore.deleteItemAsync(name);
+        try {
+            await SecureStore.deleteItemAsync(name);
+        } catch (e) {
+            console.warn('SecureStore.removeItem failed:', e);
+        }
     },
 };
 

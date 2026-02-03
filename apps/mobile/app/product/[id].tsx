@@ -2,7 +2,7 @@
  * VELORA - Product Detail Screen
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
     View,
     Text,
@@ -11,6 +11,7 @@ import {
     TouchableOpacity,
     Dimensions,
     Alert,
+    ActivityIndicator,
 } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -20,39 +21,55 @@ import { Ionicons } from '@expo/vector-icons';
 import { Colors, Typography, Spacing, BorderRadius, Shadows } from '@/constants';
 import { Button } from '@/components';
 import { useCartStore } from '@/stores';
+import { api, getMockProduct, getMockOffersForProduct, MOCK_PRODUCTS, MOCK_OFFERS } from '@/services';
 import type { Product, ShopProduct } from '@/types';
 
 const { width, height } = Dimensions.get('window');
-
-// Mock product data
-const MOCK_PRODUCT: Product = {
-    id: '1',
-    name: 'Robe Soirée Élégante',
-    slug: 'robe-soiree',
-    description: 'Une robe élégante parfaite pour les occasions spéciales. Tissu de haute qualité avec une coupe flatteuse.',
-    categoryId: '1',
-    brand: 'Zara',
-    isActive: true,
-    createdAt: '',
-    images: [
-        { id: '1', url: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=800', isPrimary: true, sortOrder: 0 },
-        { id: '2', url: 'https://images.unsplash.com/photo-1496747611176-843222e1e57c?w=800', isPrimary: false, sortOrder: 1 },
-    ],
-};
-
-const MOCK_OFFERS: ShopProduct[] = [
-    { id: '1', shopId: '1', productId: '1', price: 12500, stock: 10, isAvailable: true, createdAt: '', product: MOCK_PRODUCT, shop: { id: '1', name: 'Boutique Mode', slug: 'boutique-mode', isActive: true, rating: 4.8, reviewCount: 124, createdAt: '' } },
-    { id: '2', shopId: '2', productId: '1', price: 13200, stock: 5, isAvailable: true, createdAt: '', product: MOCK_PRODUCT, shop: { id: '2', name: 'Élégance Store', slug: 'elegance-store', isActive: true, rating: 4.5, reviewCount: 89, createdAt: '' } },
-];
 
 export default function ProductDetailScreen() {
     const { id } = useLocalSearchParams();
     const router = useRouter();
     const insets = useSafeAreaInsets();
-    const [selectedOffer, setSelectedOffer] = useState<ShopProduct | null>(MOCK_OFFERS[0]);
+    const [product, setProduct] = useState<Product | null>(null);
+    const [offers, setOffers] = useState<ShopProduct[]>([]);
+    const [selectedOffer, setSelectedOffer] = useState<ShopProduct | null>(null);
+    const [isLoading, setIsLoading] = useState(true);
 
     // Cart store
     const { addItem, getItemCount } = useCartStore();
+
+    // Fetch product from API or fallback
+    useEffect(() => {
+        const fetchProduct = async () => {
+            if (!id) return;
+
+            try {
+                const response = await api.getProduct(id as string);
+                if (response.success && response.data) {
+                    setProduct(response.data);
+                    // Use offers from the product response if available
+                    if (response.data.offers && response.data.offers.length > 0) {
+                        setOffers(response.data.offers);
+                        setSelectedOffer(response.data.offers[0]);
+                    }
+                } else {
+                    throw new Error('Product not found');
+                }
+            } catch (error) {
+                console.warn('API unavailable, using mock data:', error);
+                // Fallback to mock
+                const mockProduct = getMockProduct(id as string) || MOCK_PRODUCTS[0];
+                const mockOffers = getMockOffersForProduct(id as string);
+                setProduct(mockProduct);
+                setOffers(mockOffers.length > 0 ? mockOffers : MOCK_OFFERS.slice(0, 2));
+                setSelectedOffer(mockOffers[0] || MOCK_OFFERS[0]);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        fetchProduct();
+    }, [id]);
 
     const formatPrice = (price: number): string => {
         return new Intl.NumberFormat('fr-DZ', {
@@ -63,12 +80,12 @@ export default function ProductDetailScreen() {
     };
 
     const handleAddToCart = () => {
-        if (!selectedOffer) return;
+        if (!selectedOffer || !product) return;
 
         addItem(selectedOffer);
         Alert.alert(
             'Ajouté au panier',
-            `${MOCK_PRODUCT.name} a été ajouté à votre panier.`,
+            `${product.name} a été ajouté à votre panier.`,
             [
                 { text: 'Continuer', style: 'cancel' },
                 { text: 'Voir le panier', onPress: () => router.push('/(tabs)/cart') },
@@ -76,13 +93,30 @@ export default function ProductDetailScreen() {
         );
     };
 
+    if (isLoading) {
+        return (
+            <View style={[styles.container, styles.centered]}>
+                <ActivityIndicator size="large" color={Colors.secondary.DEFAULT} />
+            </View>
+        );
+    }
+
+    if (!product) {
+        return (
+            <View style={[styles.container, styles.centered]}>
+                <Text style={styles.errorText}>Produit non trouvé</Text>
+                <Button title="Retour" onPress={() => router.back()} variant="outline" />
+            </View>
+        );
+    }
+
     return (
         <View style={styles.container}>
             <ScrollView showsVerticalScrollIndicator={false}>
                 {/* Image Gallery */}
                 <View style={styles.imageContainer}>
                     <Image
-                        source={{ uri: MOCK_PRODUCT.images[0]?.url }}
+                        source={{ uri: product.images[0]?.url }}
                         style={styles.mainImage}
                         contentFit="cover"
                     />
@@ -122,14 +156,14 @@ export default function ProductDetailScreen() {
 
                 {/* Product Info */}
                 <View style={styles.content}>
-                    <Text style={styles.brand}>{MOCK_PRODUCT.brand}</Text>
-                    <Text style={styles.name}>{MOCK_PRODUCT.name}</Text>
-                    <Text style={styles.description}>{MOCK_PRODUCT.description}</Text>
+                    <Text style={styles.brand}>{product.brand}</Text>
+                    <Text style={styles.name}>{product.name}</Text>
+                    <Text style={styles.description}>{product.description}</Text>
 
                     {/* Offers Section */}
                     <View style={styles.offersSection}>
                         <Text style={styles.sectionTitle}>Disponible chez</Text>
-                        {MOCK_OFFERS.map((offer) => (
+                        {offers.map((offer) => (
                             <TouchableOpacity
                                 key={offer.id}
                                 style={[
@@ -183,6 +217,16 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: Colors.background.primary,
+    },
+    centered: {
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    errorText: {
+        fontFamily: Typography.fontFamily.sans,
+        fontSize: Typography.fontSize.lg,
+        color: Colors.text.secondary,
+        marginBottom: Spacing[4],
     },
     imageContainer: {
         width,

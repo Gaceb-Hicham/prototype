@@ -3,7 +3,7 @@
  * Product discovery feed
  */
 
-import React, { useCallback } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
     View,
     Text,
@@ -12,6 +12,7 @@ import {
     RefreshControl,
     Dimensions,
     TouchableOpacity,
+    ActivityIndicator,
 } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -22,36 +23,64 @@ import { Ionicons } from '@expo/vector-icons';
 import { Colors, Typography, Spacing, BorderRadius, Shadows, APP_CONFIG } from '@/constants';
 import { ProductCard, CategoryCard, Button } from '@/components';
 import { useProductsStore, useCartStore } from '@/stores';
+import { api, MOCK_CATEGORIES, MOCK_PRODUCTS } from '@/services';
 import type { Product, Category } from '@/types';
 
 const { width } = Dimensions.get('window');
 
-// Mock data for demo
-const MOCK_CATEGORIES: Category[] = [
-    { id: '1', name: 'Robes', slug: 'robes', sortOrder: 1, imageUrl: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=400', productCount: 128 },
-    { id: '2', name: 'Sacs', slug: 'sacs', sortOrder: 2, imageUrl: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=400', productCount: 85 },
-    { id: '3', name: 'Parfums', slug: 'parfums', sortOrder: 3, imageUrl: 'https://images.unsplash.com/photo-1541643600914-78b084683601?w=400', productCount: 64 },
-    { id: '4', name: 'Bijoux', slug: 'bijoux', sortOrder: 4, imageUrl: 'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=400', productCount: 156 },
-];
-
-const MOCK_PRODUCTS: Product[] = [
-    { id: '1', name: 'Robe Soirée Élégante', slug: 'robe-soiree', description: '', categoryId: '1', brand: 'Zara', isActive: true, createdAt: '', images: [{ id: '1', url: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=400', isPrimary: true, sortOrder: 0 }] },
-    { id: '2', name: 'Sac Cuir Premium', slug: 'sac-cuir', description: '', categoryId: '2', brand: 'Michael Kors', isActive: true, createdAt: '', images: [{ id: '2', url: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=400', isPrimary: true, sortOrder: 0 }] },
-    { id: '3', name: 'Parfum Rose Intense', slug: 'parfum-rose', description: '', categoryId: '3', brand: 'Dior', isActive: true, createdAt: '', images: [{ id: '3', url: 'https://images.unsplash.com/photo-1541643600914-78b084683601?w=400', isPrimary: true, sortOrder: 0 }] },
-    { id: '4', name: 'Collier Perles Fines', slug: 'collier-perles', description: '', categoryId: '4', brand: 'Swarovski', isActive: true, createdAt: '', images: [{ id: '4', url: 'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=400', isPrimary: true, sortOrder: 0 }] },
-];
-
 export default function HomeScreen() {
     const router = useRouter();
     const insets = useSafeAreaInsets();
-    const [refreshing, setRefreshing] = React.useState(false);
+    const [refreshing, setRefreshing] = useState(false);
+    // Start with mock data immediately - no loading state on initial render
+    const [isLoading, setIsLoading] = useState(false);
+    const [categories, setCategories] = useState<Category[]>(MOCK_CATEGORIES.slice(0, 4));
+    const [products, setProducts] = useState<Product[]>(MOCK_PRODUCTS);
     const { getItemCount } = useCartStore();
     const { setSelectedCategory } = useProductsStore();
 
+    // Fetch data from API with fallback to mock - runs in background
+    const fetchData = useCallback(async () => {
+        try {
+            // Add timeout to prevent hanging
+            const timeoutPromise = new Promise((_, reject) =>
+                setTimeout(() => reject(new Error('Timeout')), 5000)
+            );
+
+            const fetchPromise = Promise.all([
+                api.getCategories(),
+                api.getTrendingProducts(),
+            ]);
+
+            const [catRes, prodRes] = await Promise.race([fetchPromise, timeoutPromise]) as any;
+
+            if (catRes?.success && catRes?.data) {
+                setCategories(catRes.data.slice(0, 4));
+            }
+            if (prodRes?.success && prodRes?.data) {
+                setProducts(prodRes.data);
+            }
+        } catch (error) {
+            // Silently fail - mock data is already displayed
+            console.warn('API fetch failed (using mock):', error);
+        } finally {
+            setIsLoading(false);
+            setRefreshing(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        // Fetch in background after initial render
+        const timer = setTimeout(() => {
+            fetchData();
+        }, 100);
+        return () => clearTimeout(timer);
+    }, [fetchData]);
+
     const onRefresh = useCallback(() => {
         setRefreshing(true);
-        setTimeout(() => setRefreshing(false), 1500);
-    }, []);
+        fetchData();
+    }, [fetchData]);
 
     const handleProductPress = (product: Product) => {
         router.push(`/product/${product.id}`);
@@ -139,7 +168,7 @@ export default function HomeScreen() {
                         showsHorizontalScrollIndicator={false}
                         contentContainerStyle={styles.categoriesContainer}
                     >
-                        {MOCK_CATEGORIES.map((category, index) => (
+                        {categories.map((category, index) => (
                             <CategoryCard
                                 key={category.id}
                                 category={category}
@@ -164,7 +193,7 @@ export default function HomeScreen() {
 
                 {/* Products Grid */}
                 <View style={styles.productsGrid}>
-                    {MOCK_PRODUCTS.map((product, index) => (
+                    {products.map((product, index) => (
                         <ProductCard
                             key={product.id}
                             product={product}

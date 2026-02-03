@@ -1,75 +1,60 @@
 /**
  * VELORA - Root Layout
- * Minimal, stable entry point
+ * Robust splash screen handling with safety timeout
  */
 
 import { useEffect, useState } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { View, StyleSheet, Text } from 'react-native';
+import { StyleSheet } from 'react-native';
 import * as SplashScreen from 'expo-splash-screen';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-// Prevent auto-hide - wrap in try-catch to prevent crash
-try {
-    SplashScreen.preventAutoHideAsync();
-} catch (e) {
-    console.warn('SplashScreen.preventAutoHideAsync failed:', e);
-}
+// Keep splash screen visible while we fetch resources
+SplashScreen.preventAutoHideAsync().catch(() => {
+    // Ignore - splash screen might already be hidden
+});
 
 export default function RootLayout() {
-    const [isReady, setIsReady] = useState(false);
-    const [error, setError] = useState<string | null>(null);
+    const [appIsReady, setAppIsReady] = useState(false);
 
+    // Prepare the app
     useEffect(() => {
-        let isMounted = true;
-
-        const init = async () => {
+        async function prepare() {
             try {
-                // Minimal initialization delay
-                await new Promise(resolve => setTimeout(resolve, 100));
-
-                if (isMounted) {
-                    setIsReady(true);
-                }
+                // Small delay to ensure everything is loaded
+                await new Promise(resolve => setTimeout(resolve, 500));
             } catch (e) {
-                console.error('Init error:', e);
-                if (isMounted) {
-                    setError(String(e));
-                    setIsReady(true); // Still set ready to hide splash
-                }
+                console.warn('Preparation failed:', e);
+            } finally {
+                // Tell the application to render
+                setAppIsReady(true);
             }
-        };
+        }
 
-        init();
-
-        return () => {
-            isMounted = false;
-        };
+        prepare();
     }, []);
 
+    // Hide splash screen when app is ready - NO dependency on onLayout
     useEffect(() => {
-        if (isReady) {
-            // Hide splash screen
+        if (appIsReady) {
             SplashScreen.hideAsync().catch((e) => {
-                console.warn('SplashScreen.hideAsync failed:', e);
+                console.warn('Failed to hide splash screen:', e);
             });
         }
-    }, [isReady]);
+    }, [appIsReady]);
 
-    // Show nothing while loading - native splash is visible
-    if (!isReady) {
+    // Safety timeout: force hide splash after 5 seconds no matter what
+    useEffect(() => {
+        const timeout = setTimeout(() => {
+            SplashScreen.hideAsync().catch(() => { });
+        }, 5000);
+        return () => clearTimeout(timeout);
+    }, []);
+
+    if (!appIsReady) {
         return null;
-    }
-
-    // Show error if something went wrong
-    if (error) {
-        return (
-            <View style={styles.errorContainer}>
-                <Text style={styles.errorText}>Erreur: {error}</Text>
-            </View>
-        );
     }
 
     return (
@@ -81,6 +66,7 @@ export default function RootLayout() {
                     <Stack.Screen name="(auth)" />
                     <Stack.Screen name="(shop)" />
                     <Stack.Screen name="product/[id]" />
+                    <Stack.Screen name="checkout" />
                 </Stack>
             </GestureHandlerRootView>
         </SafeAreaProvider>
@@ -90,17 +76,5 @@ export default function RootLayout() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-    },
-    errorContainer: {
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-        backgroundColor: '#1A1A2E',
-        padding: 20,
-    },
-    errorText: {
-        color: 'white',
-        fontSize: 16,
-        textAlign: 'center',
     },
 });

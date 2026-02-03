@@ -20,6 +20,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Colors, Typography, Spacing, BorderRadius, APP_CONFIG } from '@/constants';
 import { Input, Button } from '@/components';
 import { useAuthStore } from '@/stores';
+import { api, mockLogin } from '@/services';
 
 interface Styles {
     container: ViewStyle;
@@ -56,23 +57,28 @@ export default function LoginScreen() {
         setError('');
 
         try {
-            // Simulate login - replace with actual API call
-            await new Promise(resolve => setTimeout(resolve, 1000));
+            // Try API first
+            const response = await api.login(email, password);
+            if (response.success && response.data) {
+                login(response.data.user, response.data.token);
+                router.replace('/(tabs)');
+                return;
+            }
+            throw new Error(response.message || 'Erreur de connexion');
+        } catch (err: any) {
+            // If API is unavailable, use mock login for demo
+            console.warn('API unavailable, using mock login:', err.message);
 
-            // Mock user
-            const mockUser = {
-                id: '1',
-                email,
-                fullName: 'Utilisateur Test',
-                role: 'customer' as const,
-                isActive: true,
-                createdAt: new Date().toISOString(),
-            };
+            // Simulate network delay
+            await new Promise(resolve => setTimeout(resolve, 500));
 
-            login(mockUser, 'mock-token');
-            router.replace('/(tabs)');
-        } catch (err) {
-            setError('Email ou mot de passe incorrect');
+            const mockResult = mockLogin(email, password);
+            if (mockResult) {
+                login(mockResult.user, mockResult.token);
+                router.replace('/(tabs)');
+            } else {
+                setError('Email ou mot de passe incorrect');
+            }
         } finally {
             setLoading(false);
         }
