@@ -20,7 +20,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Colors, Typography, Spacing, BorderRadius, APP_CONFIG } from '@/constants';
 import { Input, Button } from '@/components';
 import { useAuthStore } from '@/stores';
-import { api, mockRegister } from '@/services';
+import { apiService, mockRegister } from '@/services';
 
 interface Styles {
     container: ViewStyle;
@@ -62,17 +62,17 @@ export default function RegisterScreen() {
         setError('');
 
         try {
-            // Try API first
-            const response = await api.register({ email, password, fullName });
-            if (response.success && response.data) {
-                login(response.data.user, response.data.token);
+            // Try local service first
+            const result = await apiService.register({ name: fullName, email, password });
+            if (result) {
+                login(result.user, result.token);
                 router.replace('/(tabs)');
                 return;
             }
-            throw new Error(response.message || "Erreur d'inscription");
+            throw new Error("Erreur d'inscription");
         } catch (err: any) {
-            // If API unavailable, use mock registration for demo
-            console.warn('API unavailable, using mock registration:', err.message);
+            // If service unavailable, use mock registration for demo
+            console.warn('Service unavailable, using mock registration:', err.message);
 
             await new Promise(resolve => setTimeout(resolve, 500));
 

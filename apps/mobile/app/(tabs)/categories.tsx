@@ -18,7 +18,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Colors, Typography, Spacing, BorderRadius, Shadows } from '@/constants';
 import { CategoryCard, ProductCard } from '@/components';
 import { useProductsStore } from '@/stores';
-import { api, MOCK_CATEGORIES, MOCK_PRODUCTS, getMockProductsByCategory } from '@/services';
+import { apiService, mockCategories, getMockProductsByCategory } from '@/services';
 import type { Category, Product } from '@/types';
 
 const { width } = Dimensions.get('window');
@@ -27,20 +27,20 @@ export default function CategoriesScreen() {
     const insets = useSafeAreaInsets();
     const router = useRouter();
     const { selectedCategory, setSelectedCategory } = useProductsStore();
-    const [categories, setCategories] = useState<Category[]>(MOCK_CATEGORIES);
+    const [categories, setCategories] = useState<Category[]>(mockCategories);
     const [categoryProducts, setCategoryProducts] = useState<Product[]>([]);
     const [isLoading, setIsLoading] = useState(true);
 
-    // Fetch categories from API
+    // Fetch categories from local service
     useEffect(() => {
         const fetchCategories = async () => {
             try {
-                const response = await api.getCategories();
-                if (response.success && response.data) {
-                    setCategories(response.data);
+                const data = await apiService.getCategories();
+                if (data && data.length > 0) {
+                    setCategories(data);
                 }
             } catch (error) {
-                console.warn('API unavailable, using mock categories');
+                console.warn('Service unavailable, using mock categories');
             } finally {
                 setIsLoading(false);
             }
@@ -53,11 +53,12 @@ export default function CategoriesScreen() {
         if (selectedCategory) {
             const fetchProducts = async () => {
                 try {
-                    const response = await api.getCategoryProducts(selectedCategory.id);
-                    if (response.success && response.data?.data) {
-                        setCategoryProducts(response.data.data);
+                    const data = await apiService.getProductsByCategory(selectedCategory.id);
+                    if (data && data.length > 0) {
+                        setCategoryProducts(data);
                     } else {
-                        throw new Error('No products');
+                        // Fallback to mock products for this category
+                        setCategoryProducts(getMockProductsByCategory(selectedCategory.id));
                     }
                 } catch (error) {
                     // Fallback to mock products for this category

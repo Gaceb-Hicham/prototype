@@ -80,11 +80,12 @@ export default function ProductDetailScreen() {
     const handleAddToCart = () => {
         if (!product || !selectedOffer) return;
 
-        addItem({
-            shopProduct: selectedOffer,
+        // Ensure product data is attached to selectedOffer for the cart
+        const offerWithProduct: ShopProduct = {
+            ...selectedOffer,
             product: product,
-            quantity: 1,
-        });
+        };
+        addItem(offerWithProduct, 1);
 
         Alert.alert(
             'Ajouté au panier',
@@ -167,7 +168,7 @@ export default function ProductDetailScreen() {
 
                     {/* Rating */}
                     <View style={styles.ratingContainer}>
-                        <Ionicons name="star" size={16} color={Colors.accent.main} />
+                        <Ionicons name="star" size={16} color={Colors.accent.DEFAULT} />
                         <Text style={styles.ratingText}>{product.averageRating || 4.5}</Text>
                         <Text style={styles.reviewCount}>({product.reviewCount || 0} avis)</Text>
                     </View>
@@ -205,7 +206,7 @@ export default function ProductDetailScreen() {
                                         <View style={styles.offerPrice}>
                                             <Text style={styles.offerPriceText}>{formatPrice(offer.price)}</Text>
                                             {selectedOffer?.id === offer.id && (
-                                                <Ionicons name="checkmark-circle" size={20} color={Colors.primary.main} />
+                                                <Ionicons name="checkmark-circle" size={20} color={Colors.primary.DEFAULT} />
                                             )}
                                         </View>
                                     </TouchableOpacity>
@@ -230,7 +231,7 @@ export default function ProductDetailScreen() {
                     title="Ajouter au panier"
                     onPress={handleAddToCart}
                     style={styles.addToCartButton}
-                    icon={<Ionicons name="bag-add" size={20} color={Colors.primary.contrast} />}
+
                 />
             </View>
         </View>
@@ -285,7 +286,7 @@ const styles = StyleSheet.create({
         position: 'absolute',
         top: -4,
         right: -4,
-        backgroundColor: Colors.primary.main,
+        backgroundColor: Colors.primary.DEFAULT,
         borderRadius: 10,
         minWidth: 20,
         height: 20,
@@ -294,7 +295,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: 6,
     },
     cartBadgeText: {
-        color: Colors.primary.contrast,
+        color: Colors.white,
         fontSize: Typography.sizes.xs,
         fontWeight: Typography.weights.bold as any,
     },
@@ -311,10 +312,10 @@ const styles = StyleSheet.create({
         borderRadius: BorderRadius.sm,
     },
     trendingBadge: {
-        backgroundColor: Colors.accent.main,
+        backgroundColor: Colors.accent.DEFAULT,
     },
     newBadge: {
-        backgroundColor: Colors.primary.main,
+        backgroundColor: Colors.primary.DEFAULT,
     },
     badgeText: {
         color: '#FFF',
@@ -358,7 +359,7 @@ const styles = StyleSheet.create({
     price: {
         fontSize: Typography.sizes.xxl,
         fontWeight: Typography.weights.bold as any,
-        color: Colors.primary.main,
+        color: Colors.primary.DEFAULT,
         marginTop: Spacing.md,
     },
     sectionTitle: {
@@ -385,7 +386,7 @@ const styles = StyleSheet.create({
         borderColor: 'transparent',
     },
     offerCardSelected: {
-        borderColor: Colors.primary.main,
+        borderColor: Colors.primary.DEFAULT,
         backgroundColor: Colors.primary.light,
     },
     offerInfo: {
@@ -398,7 +399,7 @@ const styles = StyleSheet.create({
     },
     stockInfo: {
         fontSize: Typography.sizes.xs,
-        color: Colors.status.success,
+        color: Colors.success.DEFAULT,
         marginTop: 2,
     },
     offerPrice: {
@@ -424,7 +425,7 @@ const styles = StyleSheet.create({
         backgroundColor: Colors.background.primary,
         borderTopWidth: 1,
         borderTopColor: Colors.border.light,
-        ...Shadows.medium,
+        ...Shadows.md,
     },
     priceSection: {
         flex: 1,

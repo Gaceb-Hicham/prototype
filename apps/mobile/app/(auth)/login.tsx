@@ -20,7 +20,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Colors, Typography, Spacing, BorderRadius, APP_CONFIG } from '@/constants';
 import { Input, Button } from '@/components';
 import { useAuthStore } from '@/stores';
-import { api, mockLogin } from '@/services';
+import { apiService, mockLogin } from '@/services';
 
 interface Styles {
     container: ViewStyle;
@@ -57,17 +57,17 @@ export default function LoginScreen() {
         setError('');
 
         try {
-            // Try API first
-            const response = await api.login(email, password);
-            if (response.success && response.data) {
-                login(response.data.user, response.data.token);
+            // Try local service first
+            const result = await apiService.login(email, password);
+            if (result) {
+                login(result.user, result.token);
                 router.replace('/(tabs)');
                 return;
             }
-            throw new Error(response.message || 'Erreur de connexion');
+            throw new Error('Erreur de connexion');
         } catch (err: any) {
-            // If API is unavailable, use mock login for demo
-            console.warn('API unavailable, using mock login:', err.message);
+            // If service fails, use mock login for demo
+            console.warn('Service unavailable, using mock login:', err.message);
 
             // Simulate network delay
             await new Promise(resolve => setTimeout(resolve, 500));

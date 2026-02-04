@@ -398,3 +398,33 @@ export const getMockShopProductsByProductId = (productId: string) =>
 
 export const getMockTrendingProducts = () => mockProducts.filter(p => p.isTrending);
 export const getMockNewProducts = () => mockProducts.filter(p => p.isNew);
+
+// Authentication helpers
+export const mockLogin = (email: string, _password: string) => {
+    const user = mockUsers.find(u => u.email === email);
+    if (user) {
+        return { user, token: 'mock-token-' + Date.now() };
+    }
+    // For demo purposes, allow any login
+    return {
+        user: {
+            ...mockUsers[0],
+            email,
+        },
+        token: 'mock-token-' + Date.now()
+    };
+};
+
+export const mockRegister = (data: { email: string; fullName: string }) => {
+    const newUser: User = {
+        id: 'user-' + Date.now(),
+        email: data.email,
+        firstName: data.fullName.split(' ')[0] || data.fullName,
+        lastName: data.fullName.split(' ')[1] || '',
+        phone: '',
+        role: 'customer',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+    };
+    return { user: newUser, token: 'mock-token-' + Date.now() };
+};
