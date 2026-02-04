@@ -7,8 +7,10 @@ export const Colors = {
     // Primary Palette - Luxurious Navy & Gold
     primary: {
         DEFAULT: '#1A1A2E',
+        main: '#1A1A2E',
         light: '#2D2D44',
         dark: '#0F0F1A',
+        contrast: '#FFFFFF',
     },
     secondary: {
         DEFAULT: '#D4AF37',
@@ -200,6 +202,13 @@ export const Shadows = {
         elevation: 1,
     },
     md: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.08,
+        shadowRadius: 4,
+        elevation: 2,
+    },
+    medium: {
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.08,

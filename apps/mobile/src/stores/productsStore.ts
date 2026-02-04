@@ -48,7 +48,7 @@ interface ProductsState {
 }
 
 const initialFilters: ProductFilters = {
-    sortBy: 'popular',
+    sortBy: 'newest',
 };
 
 export const useProductsStore = create<ProductsState>((set) => ({

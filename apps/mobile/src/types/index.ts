@@ -21,6 +21,7 @@ export interface Category {
     name: string;
     description?: string;
     image?: string;
+    imageUrl?: string;
     productCount?: number;
     createdAt: string;
     updatedAt: string;
@@ -73,6 +74,7 @@ export interface ShopProduct {
     shopId: string;
     productId: string;
     price: number;
+    compareAtPrice?: number;
     stock: number;
     isAvailable: boolean;
     createdAt: string;
@@ -91,6 +93,8 @@ export interface CartItem {
     shopName: string;
     price: number;
     quantity: number;
+    selectedSize?: string;
+    selectedColor?: string;
 }
 
 // Address Types

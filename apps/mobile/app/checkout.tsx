@@ -50,7 +50,7 @@ export default function CheckoutScreen() {
         // Simulate order placement
         Alert.alert(
             'Commande confirmée! 🎉',
-            `Merci ${user?.fullName || 'cher client'}!\n\nVotre commande de ${formatPrice(getTotal() + 500)} a été enregistrée.\n\nVous recevrez une confirmation par email et SMS.`,
+            `Merci ${user?.firstName || 'cher client'}!\n\nVotre commande de ${formatPrice(getTotal() + 500)} a été enregistrée.\n\nVous recevrez une confirmation par email et SMS.`,
             [
                 {
                     text: 'OK',
@@ -102,7 +102,7 @@ export default function CheckoutScreen() {
                         <View style={styles.addressInfo}>
                             <Text style={styles.addressLabel}>Domicile</Text>
                             <Text style={styles.addressText}>
-                                {user?.fullName || 'Utilisateur'}{'\n'}
+                                {user?.firstName || 'Utilisateur'} {user?.lastName || ''}{'\n'}
                                 123 Rue des Oliviers{'\n'}
                                 Alger, 16000
                             </Text>

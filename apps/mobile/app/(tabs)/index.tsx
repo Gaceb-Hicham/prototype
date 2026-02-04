@@ -1,6 +1,7 @@
 /**
  * VELORA - Home Screen
- * Product discovery feed - 100% Offline Mode
+ * Designed to match the original LLSTOR mockup exactly
+ * Luxurious fashion e-commerce experience
  */
 
 import React, { useCallback, useEffect, useState } from 'react';
@@ -17,62 +18,50 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeInDown, FadeInRight } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors, Typography, Spacing, BorderRadius, Shadows, APP_CONFIG } from '@/constants';
-import { ProductCard, CategoryCard } from '@/components';
-import { useProductsStore, useCartStore } from '@/stores';
-import { apiService, mockCategories, mockProducts } from '@/services';
-import type { Product, Category } from '@/types';
+import { Colors, Typography, Spacing, BorderRadius, Shadows } from '@/constants';
+import { useCartStore } from '@/stores';
+import { mockProducts } from '@/services';
+import type { Product } from '@/types';
 
 const { width } = Dimensions.get('window');
+const PRODUCT_CARD_WIDTH = (width - Spacing.md * 2 - Spacing.sm * 2) / 3;
 
 export default function HomeScreen() {
     const router = useRouter();
     const insets = useSafeAreaInsets();
     const [refreshing, setRefreshing] = useState(false);
-    const [categories, setCategories] = useState<Category[]>(mockCategories.slice(0, 6));
-    const [products, setProducts] = useState<Product[]>(mockProducts);
-    const [trendingProducts, setTrendingProducts] = useState<Product[]>(
-        mockProducts.filter(p => p.isTrending)
+    const [newArrivals, setNewArrivals] = useState<Product[]>(mockProducts.slice(0, 3));
+    const [trending, setTrending] = useState<Product[]>(
+        mockProducts.filter(p => p.isTrending).slice(0, 2)
     );
     const { getItemCount } = useCartStore();
-    const { setSelectedCategory } = useProductsStore();
-
-    // Fetch data from local service
-    const fetchData = useCallback(async () => {
-        try {
-            const [cats, prods, trending] = await Promise.all([
-                apiService.getCategories(),
-                apiService.getProducts(),
-                apiService.getTrendingProducts(),
-            ]);
-            setCategories(cats.slice(0, 6));
-            setProducts(prods);
-            setTrendingProducts(trending);
-        } catch (error) {
-            console.warn('Data fetch failed:', error);
-        } finally {
-            setRefreshing(false);
-        }
-    }, []);
-
-    useEffect(() => {
-        fetchData();
-    }, [fetchData]);
 
     const onRefresh = useCallback(() => {
         setRefreshing(true);
-        fetchData();
-    }, [fetchData]);
+        setTimeout(() => {
+            setNewArrivals(mockProducts.slice(0, 3));
+            setTrending(mockProducts.filter(p => p.isTrending).slice(0, 2));
+            setRefreshing(false);
+        }, 1000);
+    }, []);
 
     const handleProductPress = (product: Product) => {
         router.push(`/product/${product.id}`);
     };
 
-    const handleCategoryPress = (category: Category) => {
-        setSelectedCategory(category);
+    const handleSearch = () => {
+        // TODO: Navigate to search screen
         router.push('/(tabs)/categories');
+    };
+
+    const formatPrice = (price: number): string => {
+        return new Intl.NumberFormat('fr-DZ', {
+            style: 'currency',
+            currency: 'DZD',
+            minimumFractionDigits: 0,
+        }).format(price);
     };
 
     const cartItemCount = getItemCount();
@@ -85,21 +74,29 @@ export default function HomeScreen() {
                     <RefreshControl
                         refreshing={refreshing}
                         onRefresh={onRefresh}
-                        tintColor={Colors.primary.main}
+                        tintColor={Colors.secondary.DEFAULT}
                     />
                 }
             >
-                {/* Header */}
+                {/* ========== HEADER ========== */}
                 <Animated.View entering={FadeIn.duration(400)} style={styles.header}>
-                    <View>
-                        <Text style={styles.greeting}>Bienvenue sur</Text>
-                        <Text style={styles.appName}>{APP_CONFIG.name}</Text>
-                    </View>
+                    {/* Search Icon */}
                     <TouchableOpacity
-                        style={styles.cartButton}
+                        style={styles.headerIcon}
+                        onPress={handleSearch}
+                    >
+                        <Ionicons name="search" size={24} color={Colors.primary.DEFAULT} />
+                    </TouchableOpacity>
+
+                    {/* Logo VELORA */}
+                    <Text style={styles.logo}>VELORA</Text>
+
+                    {/* Cart Icon */}
+                    <TouchableOpacity
+                        style={styles.headerIcon}
                         onPress={() => router.push('/(tabs)/cart')}
                     >
-                        <Ionicons name="bag-outline" size={24} color={Colors.text.primary} />
+                        <Ionicons name="bag-outline" size={24} color={Colors.primary.DEFAULT} />
                         {cartItemCount > 0 && (
                             <View style={styles.cartBadge}>
                                 <Text style={styles.cartBadgeText}>{cartItemCount}</Text>
@@ -108,91 +105,98 @@ export default function HomeScreen() {
                     </TouchableOpacity>
                 </Animated.View>
 
-                {/* Hero Banner */}
+                {/* ========== HERO BANNER ========== */}
                 <Animated.View entering={FadeInDown.duration(500).delay(100)} style={styles.heroBanner}>
                     <Image
-                        source={{ uri: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=800' }}
+                        source={{ uri: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=800' }}
                         style={styles.heroImage}
                         contentFit="cover"
                     />
                     <LinearGradient
-                        colors={['transparent', 'rgba(0,0,0,0.8)']}
+                        colors={['rgba(26, 26, 46, 0.3)', 'rgba(26, 26, 46, 0.7)']}
                         style={styles.heroGradient}
                     >
-                        <Text style={styles.heroTitle}>Nouvelle Collection</Text>
-                        <Text style={styles.heroSubtitle}>Découvrez les dernières tendances</Text>
-                        <TouchableOpacity style={styles.heroButton}>
-                            <Text style={styles.heroButtonText}>Explorer</Text>
-                        </TouchableOpacity>
+                        <View style={styles.heroContent}>
+                            <Text style={styles.heroTitle}>Discover</Text>
+                            <Text style={styles.heroTitle}>Timeless</Text>
+                            <Text style={styles.heroTitle}>Elegance.</Text>
+                            <TouchableOpacity
+                                style={styles.shopNowButton}
+                                onPress={() => router.push('/(tabs)/categories')}
+                            >
+                                <Text style={styles.shopNowText}>SHOP NOW</Text>
+                            </TouchableOpacity>
+                        </View>
                     </LinearGradient>
                 </Animated.View>
 
-                {/* Categories */}
+                {/* ========== NEW ARRIVALS ========== */}
                 <Animated.View entering={FadeInDown.duration(500).delay(200)} style={styles.section}>
-                    <View style={styles.sectionHeader}>
-                        <Text style={styles.sectionTitle}>Catégories</Text>
-                        <TouchableOpacity onPress={() => router.push('/(tabs)/categories')}>
-                            <Text style={styles.seeAllText}>Voir tout</Text>
-                        </TouchableOpacity>
-                    </View>
-                    <ScrollView
-                        horizontal
-                        showsHorizontalScrollIndicator={false}
-                        contentContainerStyle={styles.categoriesContainer}
-                    >
-                        {categories.map((category, index) => (
-                            <CategoryCard
-                                key={category.id}
-                                category={category}
-                                onPress={() => handleCategoryPress(category)}
-                                style={{ marginLeft: index === 0 ? Spacing.md : 0 }}
-                            />
+                    <Text style={styles.sectionTitle}>NEW ARRIVALS</Text>
+                    <View style={styles.productsRow}>
+                        {newArrivals.map((product, index) => (
+                            <Animated.View
+                                key={product.id}
+                                entering={FadeInRight.delay(index * 100)}
+                            >
+                                <TouchableOpacity
+                                    style={styles.productCard}
+                                    onPress={() => handleProductPress(product)}
+                                    activeOpacity={0.9}
+                                >
+                                    <View style={styles.productImageContainer}>
+                                        <Image
+                                            source={{ uri: product.images?.[0]?.url || 'https://via.placeholder.com/200' }}
+                                            style={styles.productImage}
+                                            contentFit="cover"
+                                        />
+                                    </View>
+                                    <Text style={styles.productName} numberOfLines={2}>
+                                        {product.name}
+                                    </Text>
+                                    <Text style={styles.productPrice}>
+                                        {formatPrice(product.basePrice)}
+                                    </Text>
+                                </TouchableOpacity>
+                            </Animated.View>
                         ))}
-                    </ScrollView>
+                    </View>
                 </Animated.View>
 
-                {/* Trending Products */}
+                {/* ========== TRENDING NOW ========== */}
                 <Animated.View entering={FadeInDown.duration(500).delay(300)} style={styles.section}>
-                    <View style={styles.sectionHeader}>
-                        <Text style={styles.sectionTitle}>🔥 Tendances</Text>
-                    </View>
-                    <ScrollView
-                        horizontal
-                        showsHorizontalScrollIndicator={false}
-                        contentContainerStyle={styles.productsContainer}
-                    >
-                        {trendingProducts.map((product, index) => (
-                            <ProductCard
+                    <Text style={styles.sectionTitle}>TRENDING NOW</Text>
+                    <View style={styles.trendingRow}>
+                        {trending.map((product, index) => (
+                            <Animated.View
                                 key={product.id}
-                                product={product}
-                                onPress={() => handleProductPress(product)}
-                                style={[
-                                    styles.productCard,
-                                    { marginLeft: index === 0 ? Spacing.md : 0 },
-                                ]}
-                            />
-                        ))}
-                    </ScrollView>
-                </Animated.View>
-
-                {/* All Products */}
-                <Animated.View entering={FadeInDown.duration(500).delay(400)} style={styles.section}>
-                    <View style={styles.sectionHeader}>
-                        <Text style={styles.sectionTitle}>Tous les Produits</Text>
-                    </View>
-                    <View style={styles.productsGrid}>
-                        {products.map((product) => (
-                            <ProductCard
-                                key={product.id}
-                                product={product}
-                                onPress={() => handleProductPress(product)}
-                                style={styles.gridProductCard}
-                            />
+                                entering={FadeInRight.delay(index * 100)}
+                            >
+                                <TouchableOpacity
+                                    style={styles.trendingCard}
+                                    onPress={() => handleProductPress(product)}
+                                    activeOpacity={0.9}
+                                >
+                                    <View style={styles.trendingImageContainer}>
+                                        <Image
+                                            source={{ uri: product.images?.[0]?.url || 'https://via.placeholder.com/200' }}
+                                            style={styles.trendingImage}
+                                            contentFit="cover"
+                                        />
+                                    </View>
+                                    <Text style={styles.productName} numberOfLines={2}>
+                                        {product.name}
+                                    </Text>
+                                    <Text style={styles.productPrice}>
+                                        {formatPrice(product.basePrice)}
+                                    </Text>
+                                </TouchableOpacity>
+                            </Animated.View>
                         ))}
                     </View>
                 </Animated.View>
 
-                {/* Bottom spacing */}
+                {/* Bottom spacing for tab bar */}
                 <View style={{ height: 100 }} />
             </ScrollView>
         </View>
@@ -202,8 +206,10 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: Colors.background.primary,
+        backgroundColor: Colors.background.primary, // #FDFBF7 crème
     },
+
+    // ========== HEADER ==========
     header: {
         flexDirection: 'row',
         justifyContent: 'space-between',
@@ -211,47 +217,45 @@ const styles = StyleSheet.create({
         paddingHorizontal: Spacing.md,
         paddingVertical: Spacing.sm,
     },
-    greeting: {
-        fontSize: Typography.sizes.sm,
-        color: Colors.text.secondary,
-    },
-    appName: {
-        fontSize: Typography.sizes.xl,
-        fontWeight: Typography.weights.bold as any,
-        color: Colors.text.primary,
-    },
-    cartButton: {
+    headerIcon: {
         width: 44,
         height: 44,
-        borderRadius: 22,
-        backgroundColor: Colors.background.secondary,
         justifyContent: 'center',
         alignItems: 'center',
+    },
+    logo: {
+        fontFamily: Typography.fontFamily.serifBold,
+        fontSize: 28,
+        fontWeight: '700',
+        color: Colors.secondary.DEFAULT, // Or #D4AF37
+        letterSpacing: 4,
     },
     cartBadge: {
         position: 'absolute',
-        top: -4,
-        right: -4,
-        backgroundColor: Colors.primary.main,
+        top: 2,
+        right: 2,
+        backgroundColor: Colors.secondary.DEFAULT,
         borderRadius: 10,
-        minWidth: 20,
-        height: 20,
+        minWidth: 18,
+        height: 18,
         justifyContent: 'center',
         alignItems: 'center',
-        paddingHorizontal: 6,
+        paddingHorizontal: 4,
     },
     cartBadgeText: {
-        color: Colors.primary.contrast,
-        fontSize: Typography.sizes.xs,
-        fontWeight: Typography.weights.bold as any,
+        color: Colors.white,
+        fontSize: 10,
+        fontWeight: '700',
     },
+
+    // ========== HERO BANNER ==========
     heroBanner: {
-        height: 200,
+        height: 320,
         marginHorizontal: Spacing.md,
-        marginVertical: Spacing.sm,
-        borderRadius: BorderRadius.lg,
+        marginTop: Spacing.sm,
+        borderRadius: BorderRadius.xl,
         overflow: 'hidden',
-        ...Shadows.medium,
+        ...Shadows.lg,
     },
     heroImage: {
         ...StyleSheet.absoluteFillObject,
@@ -259,69 +263,107 @@ const styles = StyleSheet.create({
     heroGradient: {
         ...StyleSheet.absoluteFillObject,
         justifyContent: 'flex-end',
-        padding: Spacing.md,
+        paddingHorizontal: Spacing.lg,
+        paddingBottom: Spacing.xl,
+    },
+    heroContent: {
+        alignItems: 'flex-start',
     },
     heroTitle: {
-        fontSize: Typography.sizes.xl,
-        fontWeight: Typography.weights.bold as any,
-        color: '#FFFFFF',
+        fontFamily: Typography.fontFamily.serifBold,
+        fontSize: 36,
+        fontWeight: '700',
+        color: Colors.white,
+        lineHeight: 42,
+        letterSpacing: 1,
     },
-    heroSubtitle: {
-        fontSize: Typography.sizes.sm,
-        color: 'rgba(255,255,255,0.8)',
-        marginTop: 4,
-    },
-    heroButton: {
-        backgroundColor: Colors.primary.main,
-        paddingHorizontal: Spacing.md,
-        paddingVertical: Spacing.xs,
+    shopNowButton: {
+        backgroundColor: Colors.secondary.DEFAULT, // Or doré
+        paddingHorizontal: Spacing.lg,
+        paddingVertical: Spacing.sm,
         borderRadius: BorderRadius.sm,
-        alignSelf: 'flex-start',
-        marginTop: Spacing.sm,
+        marginTop: Spacing.md,
     },
-    heroButtonText: {
-        color: Colors.primary.contrast,
-        fontSize: Typography.sizes.sm,
-        fontWeight: Typography.weights.semibold as any,
+    shopNowText: {
+        fontFamily: Typography.fontFamily.sansBold,
+        fontSize: Typography.fontSize.sm,
+        fontWeight: '700',
+        color: Colors.primary.DEFAULT, // Navy
+        letterSpacing: 2,
     },
+
+    // ========== SECTIONS ==========
     section: {
-        marginTop: Spacing.lg,
-    },
-    sectionHeader: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
+        marginTop: Spacing.xl,
         paddingHorizontal: Spacing.md,
-        marginBottom: Spacing.sm,
     },
     sectionTitle: {
-        fontSize: Typography.sizes.lg,
-        fontWeight: Typography.weights.bold as any,
-        color: Colors.text.primary,
+        fontFamily: Typography.fontFamily.serifBold,
+        fontSize: Typography.fontSize.lg,
+        fontWeight: '700',
+        color: Colors.primary.DEFAULT,
+        letterSpacing: 3,
+        marginBottom: Spacing.md,
     },
-    seeAllText: {
-        fontSize: Typography.sizes.sm,
-        color: Colors.primary.main,
-        fontWeight: Typography.weights.medium as any,
-    },
-    categoriesContainer: {
-        paddingRight: Spacing.md,
-        gap: Spacing.sm,
-    },
-    productsContainer: {
-        paddingRight: Spacing.md,
-        gap: Spacing.md,
+
+    // ========== NEW ARRIVALS PRODUCTS ==========
+    productsRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
     },
     productCard: {
-        width: width * 0.42,
+        width: PRODUCT_CARD_WIDTH,
+        alignItems: 'center',
     },
-    productsGrid: {
+    productImageContainer: {
+        width: PRODUCT_CARD_WIDTH,
+        height: PRODUCT_CARD_WIDTH * 1.3,
+        borderRadius: BorderRadius.lg,
+        overflow: 'hidden',
+        backgroundColor: Colors.background.tertiary,
+        ...Shadows.sm,
+    },
+    productImage: {
+        width: '100%',
+        height: '100%',
+    },
+    productName: {
+        fontFamily: Typography.fontFamily.sans,
+        fontSize: Typography.fontSize.xs,
+        color: Colors.text.secondary,
+        textAlign: 'center',
+        marginTop: Spacing.xs,
+        lineHeight: 14,
+    },
+    productPrice: {
+        fontFamily: Typography.fontFamily.sansBold,
+        fontSize: Typography.fontSize.sm,
+        fontWeight: '700',
+        color: Colors.secondary.DEFAULT, // Or doré
+        textAlign: 'center',
+        marginTop: 2,
+    },
+
+    // ========== TRENDING NOW ==========
+    trendingRow: {
         flexDirection: 'row',
-        flexWrap: 'wrap',
-        paddingHorizontal: Spacing.md,
-        gap: Spacing.sm,
+        justifyContent: 'space-between',
+        gap: Spacing.md,
     },
-    gridProductCard: {
-        width: (width - Spacing.md * 2 - Spacing.sm) / 2,
+    trendingCard: {
+        width: (width - Spacing.md * 3) / 2,
+        alignItems: 'center',
+    },
+    trendingImageContainer: {
+        width: (width - Spacing.md * 3) / 2,
+        height: (width - Spacing.md * 3) / 2,
+        borderRadius: BorderRadius.lg,
+        overflow: 'hidden',
+        backgroundColor: Colors.background.tertiary,
+        ...Shadows.sm,
+    },
+    trendingImage: {
+        width: '100%',
+        height: '100%',
     },
 });

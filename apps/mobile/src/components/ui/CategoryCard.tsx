@@ -10,6 +10,7 @@ import {
     TouchableOpacity,
     Dimensions,
 } from 'react-native';
+import { ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { FadeInRight } from 'react-native-reanimated';
@@ -23,6 +24,7 @@ interface CategoryCardProps {
     onPress: () => void;
     size?: 'small' | 'medium' | 'large';
     index?: number;
+    style?: ViewStyle | ViewStyle[];
 }
 
 export const CategoryCard: React.FC<CategoryCardProps> = ({
@@ -30,6 +32,7 @@ export const CategoryCard: React.FC<CategoryCardProps> = ({
     onPress,
     size = 'medium',
     index = 0,
+    style,
 }) => {
     const getCardDimensions = () => {
         switch (size) {

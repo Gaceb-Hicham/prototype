@@ -100,7 +100,7 @@ export default function ProfileScreen() {
                     </View>
                     {isAuthenticated && user ? (
                         <>
-                            <Text style={styles.userName}>{user.fullName}</Text>
+                            <Text style={styles.userName}>{user.firstName} {user.lastName}</Text>
                             <Text style={styles.userEmail}>{user.email}</Text>
                             <Text style={styles.userRole}>
                                 {user.role === 'shop_owner' ? '👑 Propriétaire boutique' : '🛍️ Client'}

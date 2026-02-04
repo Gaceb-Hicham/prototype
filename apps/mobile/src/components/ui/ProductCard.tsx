@@ -10,6 +10,7 @@ import {
     TouchableOpacity,
     Dimensions,
 } from 'react-native';
+import { ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { FadeInDown } from 'react-native-reanimated';
@@ -27,6 +28,7 @@ interface ProductCardProps {
     index?: number;
     isTrending?: boolean;
     isNew?: boolean;
+    style?: ViewStyle | ViewStyle[];
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({
@@ -37,6 +39,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     index = 0,
     isTrending = false,
     isNew = false,
+    style,
 }) => {
     const formatPrice = (price: number): string => {
         return new Intl.NumberFormat('fr-DZ', {

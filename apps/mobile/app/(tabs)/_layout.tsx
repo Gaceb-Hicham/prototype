@@ -1,68 +1,107 @@
 /**
  * VELORA - Tabs Layout
- * Bottom tab navigation
+ * Luxurious bottom tab navigation matching the original mockup
  */
 
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors } from '@/constants';
+import { Colors, Typography, Spacing, Shadows } from '@/constants';
+import { View, StyleSheet } from 'react-native';
 
 export default function TabsLayout() {
     return (
         <Tabs
             screenOptions={{
                 headerShown: false,
-                tabBarActiveTintColor: Colors.secondary.DEFAULT,
+                tabBarActiveTintColor: Colors.secondary.DEFAULT, // Or doré #D4AF37
                 tabBarInactiveTintColor: Colors.text.tertiary,
                 tabBarStyle: {
                     backgroundColor: Colors.white,
                     borderTopColor: Colors.border.light,
+                    borderTopWidth: 1,
                     paddingTop: 8,
                     paddingBottom: 8,
-                    height: 60,
+                    height: 65,
+                    ...Shadows.sm,
                 },
                 tabBarLabelStyle: {
-                    fontSize: 11,
+                    fontFamily: Typography.fontFamily.sans,
+                    fontSize: 10,
                     fontWeight: '500',
+                    letterSpacing: 0.5,
+                    marginTop: 2,
+                },
+                tabBarIconStyle: {
+                    marginBottom: -2,
                 },
             }}
         >
             <Tabs.Screen
                 name="index"
                 options={{
-                    title: 'Accueil',
-                    tabBarIcon: ({ color, size }) => (
-                        <Ionicons name="home" size={size} color={color} />
+                    title: 'Home',
+                    tabBarIcon: ({ color, focused }) => (
+                        <View style={focused && styles.activeIconContainer}>
+                            <Ionicons
+                                name={focused ? "home" : "home-outline"}
+                                size={24}
+                                color={color}
+                            />
+                        </View>
                     ),
                 }}
             />
             <Tabs.Screen
                 name="categories"
                 options={{
-                    title: 'Catégories',
-                    tabBarIcon: ({ color, size }) => (
-                        <Ionicons name="grid" size={size} color={color} />
+                    title: 'Categories',
+                    tabBarIcon: ({ color, focused }) => (
+                        <View style={focused && styles.activeIconContainer}>
+                            <Ionicons
+                                name={focused ? "grid" : "grid-outline"}
+                                size={24}
+                                color={color}
+                            />
+                        </View>
                     ),
                 }}
             />
             <Tabs.Screen
                 name="cart"
                 options={{
-                    title: 'Panier',
-                    tabBarIcon: ({ color, size }) => (
-                        <Ionicons name="cart" size={size} color={color} />
+                    title: 'Cart',
+                    tabBarIcon: ({ color, focused }) => (
+                        <View style={focused && styles.activeIconContainer}>
+                            <Ionicons
+                                name={focused ? "bag" : "bag-outline"}
+                                size={24}
+                                color={color}
+                            />
+                        </View>
                     ),
                 }}
             />
             <Tabs.Screen
                 name="profile"
                 options={{
-                    title: 'Profil',
-                    tabBarIcon: ({ color, size }) => (
-                        <Ionicons name="person" size={size} color={color} />
+                    title: 'Profile',
+                    tabBarIcon: ({ color, focused }) => (
+                        <View style={focused && styles.activeIconContainer}>
+                            <Ionicons
+                                name={focused ? "person" : "person-outline"}
+                                size={24}
+                                color={color}
+                            />
+                        </View>
                     ),
                 }}
             />
         </Tabs>
     );
 }
+
+const styles = StyleSheet.create({
+    activeIconContainer: {
+        // Subtle gold glow effect for active tab
+    },
+});
