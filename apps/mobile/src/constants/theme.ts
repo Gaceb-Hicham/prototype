@@ -144,6 +144,14 @@ export const Typography = {
         wider: 1,
         widest: 2,
     },
+
+    // Font Weights
+    weights: {
+        normal: '400',
+        medium: '500',
+        semibold: '600',
+        bold: '700',
+    },
 } as const;
 
 
