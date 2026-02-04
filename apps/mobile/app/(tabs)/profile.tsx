@@ -137,7 +137,7 @@ export default function ProfileScreen() {
                         icon="bag-outline"
                         title="Mes commandes"
                         subtitle="Voir l'historique"
-                        onPress={() => showComingSoon('Mes commandes')}
+                        onPress={() => router.push('/orders')}
                     />
                     <MenuItem
                         icon="heart-outline"
@@ -154,13 +154,13 @@ export default function ProfileScreen() {
                         icon="location-outline"
                         title="Adresses"
                         subtitle="Gérer mes adresses"
-                        onPress={() => showComingSoon('Adresses')}
+                        onPress={() => router.push('/addresses')}
                     />
                     <MenuItem
                         icon="card-outline"
                         title="Paiements"
                         subtitle="Moyens de paiement"
-                        onPress={() => showComingSoon('Paiements')}
+                        onPress={() => router.push('/payments')}
                     />
                     {isAuthenticated && user?.role === 'shop_owner' && (
                         <MenuItem
@@ -178,23 +178,23 @@ export default function ProfileScreen() {
                     <MenuItem
                         icon="settings-outline"
                         title="Paramètres"
-                        onPress={() => showComingSoon('Paramètres')}
+                        onPress={() => router.push('/settings')}
                     />
                     <MenuItem
                         icon="notifications-outline"
                         title="Notifications"
-                        onPress={() => showComingSoon('Notifications')}
+                        onPress={() => router.push('/settings')}
                     />
                     <MenuItem
                         icon="help-circle-outline"
                         title="Aide"
-                        onPress={() => showComingSoon('Aide')}
+                        onPress={() => router.push('/settings')}
                     />
                     <MenuItem
                         icon="information-circle-outline"
                         title="À propos"
                         subtitle={`${APP_CONFIG.NAME} v${APP_CONFIG.VERSION}`}
-                        onPress={() => showComingSoon('À propos')}
+                        onPress={() => router.push('/settings')}
                     />
                 </View>
 
