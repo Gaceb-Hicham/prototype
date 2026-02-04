@@ -52,8 +52,7 @@ export default function HomeScreen() {
     };
 
     const handleSearch = () => {
-        // TODO: Navigate to search screen
-        router.push('/(tabs)/categories');
+        router.push('/search');
     };
 
     const formatPrice = (price: number): string => {

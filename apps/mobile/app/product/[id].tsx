@@ -20,7 +20,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, Typography, Spacing, BorderRadius, Shadows } from '@/constants';
 import { Button } from '@/components';
-import { useCartStore } from '@/stores';
+import { useCartStore, useFavoritesStore } from '@/stores';
 import { apiService, mockProducts, mockShopProducts, mockShops } from '@/services';
 import type { Product, ShopProduct, Shop } from '@/types';
 
@@ -35,8 +35,9 @@ export default function ProductDetailScreen() {
     const [selectedOffer, setSelectedOffer] = useState<ShopProduct | null>(null);
     const [selectedShop, setSelectedShop] = useState<Shop | null>(null);
 
-    // Cart store
+    // Cart & Favorites stores
     const { addItem, getItemCount } = useCartStore();
+    const { isFavorite, toggleFavorite } = useFavoritesStore();
 
     // Fetch product from local service
     useEffect(() => {
@@ -70,11 +71,17 @@ export default function ProductDetailScreen() {
     }, [id]);
 
     const formatPrice = (price: number): string => {
-        return new Intl.NumberFormat('fr-FR', {
+        return new Intl.NumberFormat('fr-DZ', {
             style: 'currency',
-            currency: 'EUR',
+            currency: 'DZD',
             minimumFractionDigits: 0,
         }).format(price);
+    };
+
+    const handleToggleFavorite = () => {
+        if (product) {
+            toggleFavorite(product);
+        }
     };
 
     const handleAddToCart = () => {
@@ -196,9 +203,16 @@ export default function ProductDetailScreen() {
                                             selectedOffer?.id === offer.id && styles.offerCardSelected,
                                         ]}
                                         onPress={() => handleSelectOffer(offer)}
+                                        onLongPress={() => shop && router.push(`/shop/${shop.id}`)}
                                     >
                                         <View style={styles.offerInfo}>
-                                            <Text style={styles.shopName}>{shop?.name || 'Boutique'}</Text>
+                                            <TouchableOpacity
+                                                onPress={() => shop && router.push(`/shop/${shop.id}`)}
+                                                style={styles.shopNameLink}
+                                            >
+                                                <Text style={styles.shopName}>{shop?.name || 'Boutique'}</Text>
+                                                <Ionicons name="chevron-forward" size={14} color={Colors.secondary.DEFAULT} />
+                                            </TouchableOpacity>
                                             <Text style={styles.stockInfo}>
                                                 {offer.stock > 0 ? `${offer.stock} en stock` : 'Rupture de stock'}
                                             </Text>
@@ -221,6 +235,18 @@ export default function ProductDetailScreen() {
 
             {/* Bottom Action Bar */}
             <View style={[styles.bottomBar, { paddingBottom: insets.bottom + Spacing.md }]}>
+                {/* Favorite Button */}
+                <TouchableOpacity
+                    style={styles.favoriteButtonBottom}
+                    onPress={handleToggleFavorite}
+                >
+                    <Ionicons
+                        name={product && isFavorite(product.id) ? 'heart' : 'heart-outline'}
+                        size={24}
+                        color={product && isFavorite(product.id) ? Colors.error.DEFAULT : Colors.primary.DEFAULT}
+                    />
+                </TouchableOpacity>
+
                 <View style={styles.priceSection}>
                     <Text style={styles.priceLabel}>Prix</Text>
                     <Text style={styles.bottomPrice}>
@@ -442,5 +468,31 @@ const styles = StyleSheet.create({
     addToCartButton: {
         flex: 1.5,
         marginLeft: Spacing.md,
+    },
+    favoriteButton: {
+        position: 'absolute',
+        right: 60,
+        width: 40,
+        height: 40,
+        borderRadius: 20,
+        backgroundColor: 'rgba(0, 0, 0, 0.3)',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    favoriteButtonBottom: {
+        width: 48,
+        height: 48,
+        borderRadius: 24,
+        backgroundColor: Colors.background.tertiary,
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginRight: Spacing.sm,
+        borderWidth: 1,
+        borderColor: Colors.border.light,
+    },
+    shopNameLink: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 4,
     },
 });

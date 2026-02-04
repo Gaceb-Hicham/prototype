@@ -143,7 +143,7 @@ export default function ProfileScreen() {
                         icon="heart-outline"
                         title="Favoris"
                         subtitle="Produits sauvegardés"
-                        onPress={() => showComingSoon('Favoris')}
+                        onPress={() => router.push('/favorites')}
                     />
                 </View>
 
