@@ -107,6 +107,22 @@ export const Typography = {
         md: 16,
         lg: 18,
         xl: 20,
+        xxl: 24,
+        '2xl': 24,
+        '3xl': 30,
+        '4xl': 36,
+        '5xl': 48,
+    },
+
+    // Alias for fontSize (for compatibility)
+    sizes: {
+        xs: 10,
+        sm: 12,
+        base: 14,
+        md: 16,
+        lg: 18,
+        xl: 20,
+        xxl: 24,
         '2xl': 24,
         '3xl': 30,
         '4xl': 36,
@@ -130,7 +146,9 @@ export const Typography = {
     },
 } as const;
 
+
 export const Spacing = {
+    // Numeric values
     0: 0,
     1: 4,
     2: 8,
@@ -145,7 +163,15 @@ export const Spacing = {
     16: 64,
     20: 80,
     24: 96,
+    // Named values for convenience
+    xs: 4,
+    sm: 8,
+    md: 16,
+    lg: 24,
+    xl: 32,
+    xxl: 48,
 } as const;
+
 
 export const BorderRadius = {
     none: 0,

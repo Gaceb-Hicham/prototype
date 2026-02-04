@@ -1,244 +1,400 @@
 /**
- * VELORA - Mock Data Service
- * Provides fallback data when API is unavailable
+ * VELORA - Mock Data for Offline Mode
+ * Complete dataset with local image references
  */
 
-import type { Product, Category, ShopProduct, Shop, User } from '@/types';
+import type { Category, Product, Shop, ShopProduct, User } from '@/types';
 
 // ============================================
-// MOCK CATEGORIES
+// Categories
 // ============================================
-
-export const MOCK_CATEGORIES: Category[] = [
-    { id: '1', name: 'Robes', slug: 'robes', sortOrder: 1, imageUrl: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=400', productCount: 128 },
-    { id: '2', name: 'Sacs', slug: 'sacs', sortOrder: 2, imageUrl: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=400', productCount: 85 },
-    { id: '3', name: 'Parfums', slug: 'parfums', sortOrder: 3, imageUrl: 'https://images.unsplash.com/photo-1541643600914-78b084683601?w=400', productCount: 64 },
-    { id: '4', name: 'Bijoux', slug: 'bijoux', sortOrder: 4, imageUrl: 'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=400', productCount: 156 },
-    { id: '5', name: 'Chaussures', slug: 'chaussures', sortOrder: 5, imageUrl: 'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=400', productCount: 92 },
-    { id: '6', name: 'Montres', slug: 'montres', sortOrder: 6, imageUrl: 'https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=400', productCount: 48 },
-    { id: '7', name: 'Lunettes', slug: 'lunettes', sortOrder: 7, imageUrl: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=400', productCount: 67 },
-    { id: '8', name: 'Accessoires', slug: 'accessoires', sortOrder: 8, imageUrl: 'https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?w=400', productCount: 234 },
-];
-
-// ============================================
-// MOCK PRODUCTS
-// ============================================
-
-export const MOCK_PRODUCTS: Product[] = [
+export const mockCategories: Category[] = [
     {
-        id: '1',
-        name: 'Robe Soirée Élégante',
-        slug: 'robe-soiree',
-        description: 'Une robe élégante parfaite pour les occasions spéciales. Tissu de haute qualité avec une coupe flatteuse.',
-        categoryId: '1',
-        brand: 'Zara',
-        isActive: true,
-        createdAt: new Date().toISOString(),
-        images: [
-            { id: '1', url: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=800', isPrimary: true, sortOrder: 0 },
-            { id: '2', url: 'https://images.unsplash.com/photo-1496747611176-843222e1e57c?w=800', isPrimary: false, sortOrder: 1 },
-        ],
+        id: 'cat-1',
+        name: 'Électronique',
+        description: 'Smartphones, ordinateurs et gadgets',
+        image: 'https://images.unsplash.com/photo-1498049794561-7780e7231661?w=400',
+        productCount: 24,
+        createdAt: '2024-01-01T00:00:00Z',
+        updatedAt: '2024-01-01T00:00:00Z',
     },
     {
-        id: '2',
-        name: 'Sac Cuir Premium',
-        slug: 'sac-cuir',
-        description: 'Sac en cuir véritable avec finitions dorées. Parfait pour le quotidien ou les sorties.',
-        categoryId: '2',
-        brand: 'Michael Kors',
-        isActive: true,
-        createdAt: new Date().toISOString(),
-        images: [
-            { id: '3', url: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=800', isPrimary: true, sortOrder: 0 },
-        ],
+        id: 'cat-2',
+        name: 'Mode',
+        description: 'Vêtements, chaussures et accessoires',
+        image: 'https://images.unsplash.com/photo-1445205170230-053b83016050?w=400',
+        productCount: 56,
+        createdAt: '2024-01-01T00:00:00Z',
+        updatedAt: '2024-01-01T00:00:00Z',
     },
     {
-        id: '3',
-        name: 'Parfum Rose Intense',
-        slug: 'parfum-rose',
-        description: 'Un parfum envoûtant aux notes de rose et jasmin. Longue tenue.',
-        categoryId: '3',
-        brand: 'Dior',
-        isActive: true,
-        createdAt: new Date().toISOString(),
-        images: [
-            { id: '4', url: 'https://images.unsplash.com/photo-1541643600914-78b084683601?w=800', isPrimary: true, sortOrder: 0 },
-        ],
+        id: 'cat-3',
+        name: 'Maison & Jardin',
+        description: 'Meubles, décoration et jardinage',
+        image: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400',
+        productCount: 38,
+        createdAt: '2024-01-01T00:00:00Z',
+        updatedAt: '2024-01-01T00:00:00Z',
     },
     {
-        id: '4',
-        name: 'Collier Perles Fines',
-        slug: 'collier-perles',
-        description: 'Collier classique en perles de culture. Un bijou intemporel.',
-        categoryId: '4',
-        brand: 'Swarovski',
-        isActive: true,
-        createdAt: new Date().toISOString(),
-        images: [
-            { id: '5', url: 'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=800', isPrimary: true, sortOrder: 0 },
-        ],
+        id: 'cat-4',
+        name: 'Sport & Loisirs',
+        description: 'Équipements sportifs et activités',
+        image: 'https://images.unsplash.com/photo-1461896836934- voices-23?w=400',
+        productCount: 42,
+        createdAt: '2024-01-01T00:00:00Z',
+        updatedAt: '2024-01-01T00:00:00Z',
+    },
+    {
+        id: 'cat-5',
+        name: 'Beauté & Santé',
+        description: 'Cosmétiques et bien-être',
+        image: 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=400',
+        productCount: 31,
+        createdAt: '2024-01-01T00:00:00Z',
+        updatedAt: '2024-01-01T00:00:00Z',
+    },
+    {
+        id: 'cat-6',
+        name: 'Alimentation',
+        description: 'Produits alimentaires et boissons',
+        image: 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=400',
+        productCount: 67,
+        createdAt: '2024-01-01T00:00:00Z',
+        updatedAt: '2024-01-01T00:00:00Z',
     },
 ];
 
 // ============================================
-// MOCK SHOPS
+// Products
 // ============================================
-
-export const MOCK_SHOPS: Shop[] = [
+export const mockProducts: Product[] = [
+    // Électronique
     {
-        id: '1',
-        name: 'Boutique Mode',
-        slug: 'boutique-mode',
-        description: 'Votre destination mode à Alger',
-        isActive: true,
-        rating: 4.8,
-        reviewCount: 124,
-        createdAt: new Date().toISOString(),
+        id: 'prod-1',
+        name: 'iPhone 15 Pro Max',
+        description: 'Le dernier smartphone Apple avec puce A17 Pro, écran Super Retina XDR et système photo professionnel.',
+        brand: 'Apple',
+        categoryId: 'cat-1',
+        basePrice: 1479.00,
+        images: [
+            { id: 'img-1', url: 'https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=600', isPrimary: true },
+        ],
+        specifications: { storage: '256GB', color: 'Titane naturel' },
+        isTrending: true,
+        isNew: true,
+        averageRating: 4.9,
+        reviewCount: 128,
+        createdAt: '2024-01-15T00:00:00Z',
+        updatedAt: '2024-01-15T00:00:00Z',
     },
     {
-        id: '2',
-        name: 'Élégance Store',
-        slug: 'elegance-store',
-        description: 'Le luxe accessible',
-        isActive: true,
-        rating: 4.5,
+        id: 'prod-2',
+        name: 'Samsung Galaxy S24 Ultra',
+        description: 'Smartphone premium avec S Pen intégré, caméra 200MP et IA Galaxy.',
+        brand: 'Samsung',
+        categoryId: 'cat-1',
+        basePrice: 1369.00,
+        images: [
+            { id: 'img-2', url: 'https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=600', isPrimary: true },
+        ],
+        specifications: { storage: '256GB', color: 'Violet Titane' },
+        isTrending: true,
+        isNew: true,
+        averageRating: 4.8,
+        reviewCount: 95,
+        createdAt: '2024-01-20T00:00:00Z',
+        updatedAt: '2024-01-20T00:00:00Z',
+    },
+    {
+        id: 'prod-3',
+        name: 'MacBook Pro 14"',
+        description: 'Ordinateur portable professionnel avec puce M3 Pro, écran Liquid Retina XDR.',
+        brand: 'Apple',
+        categoryId: 'cat-1',
+        basePrice: 2399.00,
+        images: [
+            { id: 'img-3', url: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=600', isPrimary: true },
+        ],
+        specifications: { ram: '18GB', storage: '512GB SSD' },
+        isTrending: true,
+        isNew: false,
+        averageRating: 4.9,
+        reviewCount: 76,
+        createdAt: '2024-01-10T00:00:00Z',
+        updatedAt: '2024-01-10T00:00:00Z',
+    },
+    {
+        id: 'prod-4',
+        name: 'Sony WH-1000XM5',
+        description: 'Casque sans fil avec réduction de bruit leader du marché et audio haute résolution.',
+        brand: 'Sony',
+        categoryId: 'cat-1',
+        basePrice: 379.00,
+        images: [
+            { id: 'img-4', url: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600', isPrimary: true },
+        ],
+        specifications: { type: 'Over-ear', battery: '30h' },
+        isTrending: false,
+        isNew: false,
+        averageRating: 4.7,
+        reviewCount: 234,
+        createdAt: '2024-01-05T00:00:00Z',
+        updatedAt: '2024-01-05T00:00:00Z',
+    },
+    // Mode
+    {
+        id: 'prod-5',
+        name: 'Sneakers Nike Air Max 97',
+        description: 'Chaussures de sport iconiques avec coussin Air-Sole visible sur toute la longueur.',
+        brand: 'Nike',
+        categoryId: 'cat-2',
+        basePrice: 189.00,
+        images: [
+            { id: 'img-5', url: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600', isPrimary: true },
+        ],
+        specifications: { size: '42', color: 'Blanc/Argent' },
+        isTrending: true,
+        isNew: false,
+        averageRating: 4.6,
+        reviewCount: 189,
+        createdAt: '2024-01-08T00:00:00Z',
+        updatedAt: '2024-01-08T00:00:00Z',
+    },
+    {
+        id: 'prod-6',
+        name: 'Sac à Main Louis Vuitton Neverfull',
+        description: 'Sac fourre-tout emblématique en toile Monogram avec pochette amovible.',
+        brand: 'Louis Vuitton',
+        categoryId: 'cat-2',
+        basePrice: 1590.00,
+        images: [
+            { id: 'img-6', url: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=600', isPrimary: true },
+        ],
+        specifications: { material: 'Toile Monogram', size: 'MM' },
+        isTrending: true,
+        isNew: false,
+        averageRating: 4.9,
+        reviewCount: 67,
+        createdAt: '2024-01-12T00:00:00Z',
+        updatedAt: '2024-01-12T00:00:00Z',
+    },
+    {
+        id: 'prod-7',
+        name: 'Montre Omega Seamaster',
+        description: 'Montre de plongée professionnelle en acier inoxydable, étanche à 300m.',
+        brand: 'Omega',
+        categoryId: 'cat-2',
+        basePrice: 5400.00,
+        images: [
+            { id: 'img-7', url: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600', isPrimary: true },
+        ],
+        specifications: { movement: 'Automatique', diameter: '42mm' },
+        isTrending: false,
+        isNew: true,
+        averageRating: 4.8,
+        reviewCount: 42,
+        createdAt: '2024-01-25T00:00:00Z',
+        updatedAt: '2024-01-25T00:00:00Z',
+    },
+    // Maison & Jardin
+    {
+        id: 'prod-8',
+        name: 'Canapé Scandinave 3 Places',
+        description: 'Canapé moderne en tissu texturé avec pieds en bois de chêne naturel.',
+        brand: 'Nordic Living',
+        categoryId: 'cat-3',
+        basePrice: 899.00,
+        images: [
+            { id: 'img-8', url: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=600', isPrimary: true },
+        ],
+        specifications: { material: 'Tissu', dimensions: '220x90x85cm' },
+        isTrending: false,
+        isNew: true,
+        averageRating: 4.5,
+        reviewCount: 56,
+        createdAt: '2024-01-18T00:00:00Z',
+        updatedAt: '2024-01-18T00:00:00Z',
+    },
+    {
+        id: 'prod-9',
+        name: 'Lampe Design Arco',
+        description: 'Lampadaire arc design italien avec base en marbre et abat-jour aluminium.',
+        brand: 'Flos',
+        categoryId: 'cat-3',
+        basePrice: 2890.00,
+        images: [
+            { id: 'img-9', url: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=600', isPrimary: true },
+        ],
+        specifications: { height: '240cm', material: 'Marbre/Aluminium' },
+        isTrending: true,
+        isNew: false,
+        averageRating: 4.7,
+        reviewCount: 28,
+        createdAt: '2024-01-03T00:00:00Z',
+        updatedAt: '2024-01-03T00:00:00Z',
+    },
+    // Sport & Loisirs
+    {
+        id: 'prod-10',
+        name: 'Vélo Électrique VanMoof S5',
+        description: 'Vélo électrique urbain intelligent avec antivol intégré et application mobile.',
+        brand: 'VanMoof',
+        categoryId: 'cat-4',
+        basePrice: 2998.00,
+        images: [
+            { id: 'img-10', url: 'https://images.unsplash.com/photo-1571068316344-75bc76f77890?w=600', isPrimary: true },
+        ],
+        specifications: { range: '60-150km', speed: '25km/h' },
+        isTrending: true,
+        isNew: true,
+        averageRating: 4.6,
         reviewCount: 89,
-        createdAt: new Date().toISOString(),
+        createdAt: '2024-01-22T00:00:00Z',
+        updatedAt: '2024-01-22T00:00:00Z',
+    },
+    // Beauté & Santé
+    {
+        id: 'prod-11',
+        name: 'Dyson Airwrap Complete',
+        description: 'Styler multifonction qui utilise l\'air pour boucler, onduler et lisser.',
+        brand: 'Dyson',
+        categoryId: 'cat-5',
+        basePrice: 549.00,
+        images: [
+            { id: 'img-11', url: 'https://images.unsplash.com/photo-1522338140262-f46f5913618a?w=600', isPrimary: true },
+        ],
+        specifications: { attachments: '6', voltage: '220-240V' },
+        isTrending: true,
+        isNew: false,
+        averageRating: 4.8,
+        reviewCount: 156,
+        createdAt: '2024-01-07T00:00:00Z',
+        updatedAt: '2024-01-07T00:00:00Z',
+    },
+    {
+        id: 'prod-12',
+        name: 'Parfum Chanel N°5',
+        description: 'Le parfum iconique avec notes d\'ylang-ylang, rose et jasmin.',
+        brand: 'Chanel',
+        categoryId: 'cat-5',
+        basePrice: 135.00,
+        images: [
+            { id: 'img-12', url: 'https://images.unsplash.com/photo-1541643600914-78b084683601?w=600', isPrimary: true },
+        ],
+        specifications: { volume: '100ml', type: 'Eau de Parfum' },
+        isTrending: false,
+        isNew: false,
+        averageRating: 4.9,
+        reviewCount: 312,
+        createdAt: '2024-01-02T00:00:00Z',
+        updatedAt: '2024-01-02T00:00:00Z',
     },
 ];
 
 // ============================================
-// MOCK SHOP PRODUCTS (Offers)
+// Shops
 // ============================================
-
-export const MOCK_OFFERS: ShopProduct[] = [
+export const mockShops: Shop[] = [
     {
-        id: '1',
-        shopId: '1',
-        productId: '1',
-        price: 12500,
-        stock: 10,
-        isAvailable: true,
-        createdAt: new Date().toISOString(),
-        product: MOCK_PRODUCTS[0],
-        shop: MOCK_SHOPS[0],
+        id: 'shop-1',
+        name: 'TechZone',
+        description: 'Spécialiste en électronique et gadgets high-tech',
+        address: '15 Avenue des Champs-Élysées, 75008 Paris',
+        logo: 'https://images.unsplash.com/photo-1560179707-f14e90ef3623?w=200',
+        phone: '+33 1 42 56 78 90',
+        email: 'contact@techzone.fr',
+        rating: 4.8,
+        reviewCount: 567,
+        isVerified: true,
+        createdAt: '2023-06-01T00:00:00Z',
+        updatedAt: '2024-01-15T00:00:00Z',
     },
     {
-        id: '2',
-        shopId: '2',
-        productId: '1',
-        price: 13200,
-        stock: 5,
-        isAvailable: true,
-        createdAt: new Date().toISOString(),
-        product: MOCK_PRODUCTS[0],
-        shop: MOCK_SHOPS[1],
+        id: 'shop-2',
+        name: 'Fashion Gallery',
+        description: 'Boutique de mode et accessoires de luxe',
+        address: '42 Rue du Faubourg Saint-Honoré, 75008 Paris',
+        logo: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=200',
+        phone: '+33 1 45 67 89 01',
+        email: 'info@fashiongallery.fr',
+        rating: 4.9,
+        reviewCount: 234,
+        isVerified: true,
+        createdAt: '2023-03-15T00:00:00Z',
+        updatedAt: '2024-01-20T00:00:00Z',
     },
     {
-        id: '3',
-        shopId: '1',
-        productId: '2',
-        price: 8900,
-        stock: 8,
-        isAvailable: true,
-        createdAt: new Date().toISOString(),
-        product: MOCK_PRODUCTS[1],
-        shop: MOCK_SHOPS[0],
-    },
-    {
-        id: '4',
-        shopId: '1',
-        productId: '3',
-        price: 15000,
-        stock: 20,
-        isAvailable: true,
-        createdAt: new Date().toISOString(),
-        product: MOCK_PRODUCTS[2],
-        shop: MOCK_SHOPS[0],
-    },
-    {
-        id: '5',
-        shopId: '2',
-        productId: '4',
-        price: 22000,
-        stock: 3,
-        isAvailable: true,
-        createdAt: new Date().toISOString(),
-        product: MOCK_PRODUCTS[3],
-        shop: MOCK_SHOPS[1],
+        id: 'shop-3',
+        name: 'Home & Style',
+        description: 'Mobilier et décoration contemporaine',
+        address: '78 Boulevard Haussmann, 75009 Paris',
+        logo: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=200',
+        phone: '+33 1 48 90 12 34',
+        email: 'contact@homestyle.fr',
+        rating: 4.6,
+        reviewCount: 189,
+        isVerified: true,
+        createdAt: '2023-09-01T00:00:00Z',
+        updatedAt: '2024-01-10T00:00:00Z',
     },
 ];
 
 // ============================================
-// MOCK USER (for demo login)
+// Shop Products (Offers)
 // ============================================
+export const mockShopProducts: ShopProduct[] = [
+    // TechZone offers
+    { id: 'sp-1', shopId: 'shop-1', productId: 'prod-1', price: 1449.00, stock: 15, isAvailable: true, createdAt: '2024-01-15T00:00:00Z', updatedAt: '2024-01-15T00:00:00Z' },
+    { id: 'sp-2', shopId: 'shop-1', productId: 'prod-2', price: 1299.00, stock: 20, isAvailable: true, createdAt: '2024-01-20T00:00:00Z', updatedAt: '2024-01-20T00:00:00Z' },
+    { id: 'sp-3', shopId: 'shop-1', productId: 'prod-3', price: 2299.00, stock: 8, isAvailable: true, createdAt: '2024-01-10T00:00:00Z', updatedAt: '2024-01-10T00:00:00Z' },
+    { id: 'sp-4', shopId: 'shop-1', productId: 'prod-4', price: 349.00, stock: 35, isAvailable: true, createdAt: '2024-01-05T00:00:00Z', updatedAt: '2024-01-05T00:00:00Z' },
 
-export const MOCK_USER: User = {
-    id: 'demo-user-1',
-    email: 'demo@velora.dz',
-    fullName: 'Utilisateur Demo',
-    phone: '+213 555 123 456',
-    role: 'customer',
-    isActive: true,
-    createdAt: new Date().toISOString(),
-};
+    // Fashion Gallery offers
+    { id: 'sp-5', shopId: 'shop-2', productId: 'prod-5', price: 179.00, stock: 25, isAvailable: true, createdAt: '2024-01-08T00:00:00Z', updatedAt: '2024-01-08T00:00:00Z' },
+    { id: 'sp-6', shopId: 'shop-2', productId: 'prod-6', price: 1590.00, stock: 5, isAvailable: true, createdAt: '2024-01-12T00:00:00Z', updatedAt: '2024-01-12T00:00:00Z' },
+    { id: 'sp-7', shopId: 'shop-2', productId: 'prod-7', price: 5200.00, stock: 3, isAvailable: true, createdAt: '2024-01-25T00:00:00Z', updatedAt: '2024-01-25T00:00:00Z' },
+    { id: 'sp-8', shopId: 'shop-2', productId: 'prod-12', price: 129.00, stock: 40, isAvailable: true, createdAt: '2024-01-02T00:00:00Z', updatedAt: '2024-01-02T00:00:00Z' },
 
-export const MOCK_SHOP_OWNER: User = {
-    id: 'demo-shop-owner',
-    email: 'boutique@velora.dz',
-    fullName: 'Propriétaire Boutique',
-    role: 'shop_owner',
-    isActive: true,
-    createdAt: new Date().toISOString(),
-};
+    // Home & Style offers
+    { id: 'sp-9', shopId: 'shop-3', productId: 'prod-8', price: 849.00, stock: 6, isAvailable: true, createdAt: '2024-01-18T00:00:00Z', updatedAt: '2024-01-18T00:00:00Z' },
+    { id: 'sp-10', shopId: 'shop-3', productId: 'prod-9', price: 2790.00, stock: 2, isAvailable: true, createdAt: '2024-01-03T00:00:00Z', updatedAt: '2024-01-03T00:00:00Z' },
+];
 
 // ============================================
-// HELPER FUNCTIONS
+// Users
 // ============================================
+export const mockUsers: User[] = [
+    {
+        id: 'user-1',
+        email: 'demo@velora.app',
+        firstName: 'Jean',
+        lastName: 'Dupont',
+        phone: '+33 6 12 34 56 78',
+        role: 'customer',
+        createdAt: '2024-01-01T00:00:00Z',
+        updatedAt: '2024-01-15T00:00:00Z',
+    },
+];
 
-/**
- * Get product by ID from mock data
- */
-export function getMockProduct(id: string): Product | undefined {
-    return MOCK_PRODUCTS.find(p => p.id === id);
-}
+// ============================================
+// Helper Functions
+// ============================================
+export const getMockCategories = () => mockCategories;
+export const getMockProducts = () => mockProducts;
+export const getMockShops = () => mockShops;
+export const getMockShopProducts = () => mockShopProducts;
+export const getMockUsers = () => mockUsers;
 
-/**
- * Get offers for a product from mock data
- */
-export function getMockOffersForProduct(productId: string): ShopProduct[] {
-    return MOCK_OFFERS.filter(o => o.productId === productId);
-}
+export const getMockProductById = (id: string) => mockProducts.find(p => p.id === id);
+export const getMockCategoryById = (id: string) => mockCategories.find(c => c.id === id);
+export const getMockShopById = (id: string) => mockShops.find(s => s.id === id);
 
-/**
- * Get products by category from mock data
- */
-export function getMockProductsByCategory(categoryId: string): Product[] {
-    return MOCK_PRODUCTS.filter(p => p.categoryId === categoryId);
-}
+export const getMockProductsByCategory = (categoryId: string) =>
+    mockProducts.filter(p => p.categoryId === categoryId);
 
-/**
- * Simulate login with demo credentials
- */
-export function mockLogin(email: string, password: string): { user: User; token: string } | null {
-    // Accept any email/password for demo, but special case for shop owner
-    if (email.includes('boutique') || email.includes('shop')) {
-        return { user: MOCK_SHOP_OWNER, token: 'mock-token-shop-owner' };
-    }
-    return { user: { ...MOCK_USER, email }, token: 'mock-token-customer' };
-}
+export const getMockShopProductsByProductId = (productId: string) =>
+    mockShopProducts.filter(sp => sp.productId === productId);
 
-/**
- * Simulate registration
- */
-export function mockRegister(data: { email: string; fullName: string }): { user: User; token: string } {
-    return {
-        user: {
-            ...MOCK_USER,
-            id: `user-${Date.now()}`,
-            email: data.email,
-            fullName: data.fullName,
-        },
-        token: `mock-token-${Date.now()}`,
-    };
-}
+export const getMockTrendingProducts = () => mockProducts.filter(p => p.isTrending);
+export const getMockNewProducts = () => mockProducts.filter(p => p.isNew);

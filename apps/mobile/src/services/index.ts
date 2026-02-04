@@ -1,3 +1,6 @@
-// VELORA Services Exports
-export { api } from './api';
+/**
+ * VELORA - Services Export
+ */
+
+export { apiService } from './api';
 export * from './mockData';

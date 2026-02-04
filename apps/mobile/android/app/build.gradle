@@ -30,7 +30,8 @@ react {
     /* Variants */
     //   The list of variants to that are debuggable. For those we're going to
     //   skip the bundling of the JS bundle and the assets. By default is just 'debug'.
-    //   IMPORTANT: Empty array to force JS bundle in ALL builds including debug
+    //   If you add flavors like lite, prod, etc. you'll have to list your debuggableVariants.
+    // IMPORTANT: Set to empty array to force JS bundle embedding in debug builds (offline mode)
     debuggableVariants = []
 
     /* Bundling */

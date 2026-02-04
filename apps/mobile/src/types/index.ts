@@ -1,80 +1,82 @@
 /**
  * VELORA - Type Definitions
+ * Simplified types for offline mode
  */
 
 // User Types
 export interface User {
     id: string;
     email: string;
-    fullName: string;
+    firstName: string;
+    lastName: string;
     phone?: string;
     role: 'customer' | 'shop_owner' | 'admin';
-    isActive: boolean;
-    avatarUrl?: string;
     createdAt: string;
+    updatedAt: string;
 }
 
 // Category Types
 export interface Category {
     id: string;
     name: string;
-    slug: string;
     description?: string;
-    parentId?: string;
-    imageUrl?: string;
-    sortOrder: number;
+    image?: string;
     productCount?: number;
+    createdAt: string;
+    updatedAt: string;
 }
 
-// Product Types
+// Product Image
 export interface ProductImage {
     id: string;
     url: string;
     isPrimary: boolean;
-    sortOrder: number;
 }
 
+// Product Types
 export interface Product {
     id: string;
     name: string;
-    slug: string;
     description: string;
     categoryId: string;
-    brand?: string;
-    isActive: boolean;
-    createdAt: string;
+    brand: string;
+    basePrice: number;
     images: ProductImage[];
-    category?: Category;
+    specifications?: Record<string, string>;
+    isTrending?: boolean;
+    isNew?: boolean;
+    averageRating?: number;
+    reviewCount?: number;
+    createdAt: string;
+    updatedAt: string;
 }
 
 // Shop Types
 export interface Shop {
     id: string;
     name: string;
-    slug: string;
     description?: string;
-    logoUrl?: string;
-    coverUrl?: string;
-    ownerId?: string;
-    isActive: boolean;
-    address?: Address;
+    address?: string;
+    logo?: string;
+    phone?: string;
+    email?: string;
     rating?: number;
     reviewCount?: number;
+    isVerified?: boolean;
     createdAt: string;
+    updatedAt: string;
 }
 
-// ShopProduct Types
+// ShopProduct (Offer) Types
 export interface ShopProduct {
     id: string;
     shopId: string;
     productId: string;
     price: number;
-    compareAtPrice?: number;
     stock: number;
     isAvailable: boolean;
-    sizes?: string[];
-    colors?: string[];
     createdAt: string;
+    updatedAt: string;
     product?: Product;
     shop?: Shop;
 }
@@ -89,8 +91,6 @@ export interface CartItem {
     shopName: string;
     price: number;
     quantity: number;
-    selectedSize?: string;
-    selectedColor?: string;
 }
 
 // Address Types
@@ -101,35 +101,29 @@ export interface Address {
     wilaya: string;
     postalCode?: string;
     country: string;
-    latitude?: number;
-    longitude?: number;
     isDefault?: boolean;
 }
 
 // Order Types
 export interface OrderItem {
     id: string;
-    shopProductId: string;
     productName: string;
     productImage: string;
-    price: number;
     quantity: number;
-    selectedSize?: string;
-    selectedColor?: string;
+    unitPrice: number;
+    totalPrice: number;
 }
 
 export interface Order {
     id: string;
     userId: string;
     shopId: string;
-    status: 'pending' | 'confirmed' | 'processing' | 'shipped' | 'delivered' | 'cancelled' | 'refunded';
-    paymentMethod: string;
-    paymentStatus: 'pending' | 'paid' | 'failed' | 'refunded';
+    items: OrderItem[];
+    status: 'pending' | 'confirmed' | 'preparing' | 'ready' | 'delivered' | 'cancelled';
     subtotal: number;
-    shippingCost: number;
+    deliveryFee: number;
     total: number;
     shippingAddress: Address;
-    items: OrderItem[];
     createdAt: string;
     updatedAt: string;
 }
@@ -138,12 +132,10 @@ export interface Order {
 export interface Review {
     id: string;
     userId: string;
-    shopProductId: string;
-    orderId?: string;
+    productId: string;
     rating: number;
     comment?: string;
     createdAt: string;
-    user?: Pick<User, 'id' | 'fullName' | 'avatarUrl'>;
 }
 
 // API Response Types
@@ -155,28 +147,25 @@ export interface PaginatedResponse<T> {
     totalPages: number;
 }
 
-export interface ApiResponse<T = unknown> {
+export interface ApiResponse<T> {
     success: boolean;
     data?: T;
-    error?: string;
     message?: string;
+    error?: string;
 }
 
 export interface ApiError {
+    code: string;
     message: string;
-    code?: string;
-    statusCode: number;
+    details?: Record<string, string>;
 }
 
-// Filter Types
+// Product Filter Types
 export interface ProductFilters {
     categoryId?: string;
-    search?: string;
     minPrice?: number;
     maxPrice?: number;
     brand?: string;
-    sortBy?: 'price' | 'name' | 'createdAt' | 'popular';
-    sortOrder?: 'asc' | 'desc';
-    page?: number;
-    pageSize?: number;
+    inStock?: boolean;
+    sortBy?: 'price_asc' | 'price_desc' | 'newest' | 'rating';
 }
